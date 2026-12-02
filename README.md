@@ -1,32 +1,50 @@
-# Tatra — Build Hub & Demo Pages (Public)
+# Tatra — Public Build & Preview Hub
 
-Repository **Public** chỉ dùng để thực thi GitHub Actions và xuất bản **static build** cho website demo Tatra. Toàn bộ source Astro và tài liệu nội bộ nằm trong repository **Private** `webnvnesc/tatra-com-vn-astro`.
+Repo này **public**, chỉ chứa workflow điều phối/build và hướng dẫn; **không lưu source code Astro**.
 
-## Mục tiêu
+- Source: [tatra-com-vn-astro](https://github.com/webnvnesc/tatra-com-vn-astro) (**private**).
+- WordPress/PHP: [tatra-com-vn-php](https://github.com/webnvnesc/tatra-com-vn-php) (**private**).
+- Build: **GitHub-hosted standard runner `ubuntu-latest` của repo public này**.
+- Kết quả: chỉ `dist/` của Astro được đưa vào GitHub Pages; không xuất mã source, .env hoặc token.
 
-- Build Astro trên GitHub-hosted `ubuntu-latest` của repository Public; không tiêu hao private-repository Actions included-minute quota cho lượt build demo này.
-- Không sao chép hoặc commit mã nguồn Private, `.env`, PAT, source map, `node_modules` hoặc log nhạy cảm vào repo Public.
-- Chỉ xuất bản nội dung website **đã được duyệt để công khai** qua GitHub Pages; lưu ý rằng `dist/`/HTML/JS/CSS và mọi artifact được upload sẽ truy cập được công khai.
-- Demo độc lập với production `tatra.com.vn`.
+## Thiết lập một lần
 
-## Cài đặt 1 lần
+1. Tạo **fine-grained Personal Access Token** ở GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens.
+   - Resource owner: `webnvnesc`.
+   - Repository access: **Only select repositories** → chỉ `tatra-com-vn-astro`.
+   - Repository permissions: **Contents: Read-only**, **Metadata: Read**.
+   - Không cấp `Actions`, `Administration` hay `Contents: Write`.
+   - Chọn thời hạn token ngắn, xoay vòng khi hết hạn.
+2. Thêm secret vào **repo public `tatra-com-vn-actions`** → Settings → Secrets and variables → Actions → New repository secret:
+   - **Name:** `TATRA_ASTRO_READ_TOKEN`
+   - **Value:** token vừa tạo.
+   - Không điền token vào file, commit, issue, workflow log hoặc chat.
+3. Repo Public → Settings → Pages → Build and deployment → Source: **GitHub Actions**.
+4. Actions → workflow **Build Astro Private on Public Runner** → **Run workflow**, mặc định ref `main`.
 
-1. Tạo fine-grained PAT có quyền **Contents: Read-only** chỉ cho repository `webnvnesc/tatra-com-vn-astro` (không dùng PAT toàn bộ repo; account dùng để tạo phải có quyền đọc repo).
-2. Vào **Settings → Secrets and variables → Actions** của repo này, tạo **Repository secret** `TATRA_ASTRO_READ_TOKEN` và dán PAT. **Không dán token vào code/chat/log**.
-3. Bật **Settings → Pages → Build and deployment → Source: GitHub Actions**. Bước này cần làm bằng tài khoản GitHub đủ quyền; workflow token có thể không có quyền tự tạo Pages.
-4. Vào tab **Actions → Build Tatra demo on public runner → Run workflow**, chọn `source_ref=main` (mặc định). Build và kiểm tra kết quả trước khi gửi khách.
+> Workflow dùng `workflow_dispatch` nên **không tự build mỗi khi chỉnh source** và **không sử dụng GitHub-hosted runner của repo private**. Khi cần cập nhật demo, chạy workflow public.
 
-## Output
+## Quy trình
 
-- Website dự kiến: `https://webnvnesc.github.io/tatra-com-vn-actions/` (chỉ dùng sau khi deployment thành công).
-- Artifact website `tatra-demo-dist` và ảnh `tatra-demo-qa` của workflow.
-- Workflow có kiểm tra source commit SHA, kiểm thử build, menu mobile, filter và đường dẫn asset dưới thư mục Pages.
-- Không cấp workflow quyền ghi ngược trở lại repository Astro Private.
+1. `tatra-com-vn-actions` chạy trên `ubuntu-latest` theo `workflow_dispatch`.
+2. Checkout `tatra-com-vn-astro` bằng token chỉ đọc, không ghi lại credentials trong git config sau checkout.
+3. Build Astro với `GITHUB_PAGES=true`, `GITHUB_PAGES_BASE=/tatra-com-vn-actions/`.
+4. Kiểm tra có trang chủ/danh mục/liên hệ và không có nội dung bán hàng.
+5. Chỉ copy thư mục `dist/` sang `site-output/`; xóa source khỏi workspace trước bước upload.
+6. Deploy `site-output/` lên Pages qua OIDC.
 
-## Bảo mật
+**Link dự kiến sau khi deploy PASS:** https://webnvnesc.github.io/tatra-com-vn-actions/
 
-GitHub-hosted runners trên repo Public có thể xuất log public. Workflow không in token hoặc `.env`, tránh chạy code từ pull request không đáng tin; chỉ build thủ công theo `workflow_dispatch`. Mã nguồn trong repo Private được checkout bằng `persist-credentials: false`. Source dù không được commit sang Public vẫn được xử lý trên runner và các nội dung được đưa vào bản build tĩnh sẽ **công khai**.
+Không chia sẻ link này cho khách trước khi xác minh Pages đã hoạt động.
 
-## Hạn mức
+## Giới hạn bảo mật
 
-Runner tiêu chuẩn GitHub-hosted trên **Public** repo được miễn phí tính giờ compute theo chính sách Actions; storage/artifact, các runner loại đặc biệt và các dịch vụ khác có chính sách riêng. Repo Private giữ source nhưng không chạy build demo.
+- Artifact website (HTML/CSS/JS/ảnh) luôn **công khai** trên Pages. Không đưa dữ liệu nội bộ hoặc bí mật vào code client.
+- GitHub Actions logs trên repo public cũng có thể được xem công khai. Tránh in ENV, token, nội dung source; khi build lỗi phải xem xét log trước khi chia sẻ.
+- Token PAT chỉ cấp đọc repo Astro và dùng riêng cho workflow. Không chạy source từ pull request không tin cậy với token này.
+- Workflow **không tự động publish mỗi khi Astro Private có commit**; đây là lựa chọn có chủ đích để tiết kiệm build và tránh cấu hình webhook làm lộ token.
+- Với repository public, standard GitHub-hosted runners thường không tính vào hạn mức Actions minutes cho private repos; các runner cao cấp hoặc dịch vụ khác có chính sách riêng.
+
+## Checkpoint
+
+2026-12-02: khởi tạo Public Build Hub, thay thế hai workflow `demo-qa.yml` / `preview-pages.yml` trước đây ở repo Astro Private. **Chưa có bản deploy PASS** cho đến khi thêm token và bật Pages.
