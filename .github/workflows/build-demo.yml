@@ -34,10 +34,10 @@ jobs:
       - name: Require read-only source token
         shell: bash
         env:
-          TOKEN_PRESENT: ${{ secrets.TATRA_ASTRO_READ_TOKEN != '' }}
+          TOKEN_PRESENT: ${{ secrets.SOURCE_REPO_PAT != '' }}
         run: |
           if [[ "$TOKEN_PRESENT" != 'true' ]]; then
-            echo "::error::Set TATRA_ASTRO_READ_TOKEN in this public repo's Actions secrets (fine-grained token: read-only Contents on webnvnesc/tatra-com-vn-astro)."
+            echo "::error::Set SOURCE_REPO_PAT in this public repo's Actions secrets (fine-grained token: read-only Contents on webnvnesc/tatra-com-vn-astro)."
             exit 1
           fi
 
@@ -46,7 +46,7 @@ jobs:
         with:
           repository: webnvnesc/tatra-com-vn-astro
           ref: ${{ inputs.source_ref || 'main' }}
-          token: ${{ secrets.TATRA_ASTRO_READ_TOKEN }}
+          token: ${{ secrets.SOURCE_REPO_PAT }}
           path: private-source
           persist-credentials: false
           fetch-depth: 1
@@ -74,7 +74,7 @@ jobs:
             echo "::error::Demo must not contain ecommerce links"
             exit 1
           fi
-          if grep -R -E 'TATRA_ASTRO_READ_TOKEN|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}' dist --include='*.html' --include='*.js'; then
+          if grep -R -E 'SOURCE_REPO_PAT|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}' dist --include='*.html' --include='*.js'; then
             echo "::error::Unexpected credentials in static build"
             exit 1
           fi
