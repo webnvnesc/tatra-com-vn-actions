@@ -1,0 +1,597 @@
+{
+  "site": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/tatra-home-real.html",
+  "capturedAt": "2026-12-02T15:13:38.780Z",
+  "summary": [
+    {
+      "label": "desktop",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 1440,
+      "viewportWidth": 1440,
+      "bodyHeight": 3758,
+      "header": {
+        "left": 0,
+        "right": 1440,
+        "width": 1440,
+        "height": 89
+      },
+      "about": {
+        "left": 0,
+        "right": 1440,
+        "width": 1440,
+        "height": 427
+      },
+      "categories": {
+        "left": 30,
+        "right": 1410,
+        "width": 1380,
+        "height": 379
+      },
+      "products": {
+        "left": 0,
+        "right": 1440,
+        "width": 1440,
+        "height": 374
+      },
+      "news": {
+        "left": 30,
+        "right": 1410,
+        "width": 1380,
+        "height": 400
+      },
+      "footer": {
+        "left": 0,
+        "right": 1440,
+        "width": 1440,
+        "height": 336
+      },
+      "headline": {
+        "left": 30,
+        "right": 1410,
+        "width": 1380,
+        "height": 58
+      },
+      "images": [
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/01-33c755f287d4.png",
+          "w": 227,
+          "h": 97,
+          "displayWidth": 135,
+          "alt": "Logo gốc Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/02-1ce3ba81a1a7.jpg",
+          "w": 1920,
+          "h": 848,
+          "displayWidth": 1440,
+          "alt": "Banner gốc Tatra – Miếng dán hạ sốt Aikido, hình ảnh mẹ và bé",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/03-1b3370019797.jpg",
+          "w": 400,
+          "h": 400,
+          "displayWidth": 410,
+          "alt": "Ảnh giới thiệu gốc của Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/04-609c431d0c1a.jpg",
+          "w": 960,
+          "h": 959,
+          "displayWidth": 245,
+          "alt": "Ảnh nhóm Dược phẩm tại website Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/05-c25a1cbee427.jpg",
+          "w": 200,
+          "h": 200,
+          "displayWidth": 200,
+          "alt": "Ảnh nhóm Thiết bị y tế tại website Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/06-4061979d2a7f.jpg",
+          "w": 200,
+          "h": 200,
+          "displayWidth": 200,
+          "alt": "Ảnh nhóm Mỹ phẩm tại website Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/07-322ce074a3da.jpg",
+          "w": 200,
+          "h": 200,
+          "displayWidth": 200,
+          "alt": "Ảnh nhóm Thực phẩm bảo vệ sức khỏe tại website Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/08-12d2191d8726.jpg",
+          "w": 600,
+          "h": 600,
+          "displayWidth": 287,
+          "alt": "Kem giảm đau ECOSIP – ảnh gốc Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/09-5e641213c809.jpg",
+          "w": 600,
+          "h": 600,
+          "displayWidth": 324,
+          "alt": "Miếng dán lạnh Cool Patch – ảnh gốc Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/10-caf3d43db285.jpg",
+          "w": 600,
+          "h": 600,
+          "displayWidth": 287,
+          "alt": "Miếng dán chườm lạnh Cool-Kid Extra – ảnh gốc Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/01-33c755f287d4.png",
+          "w": 227,
+          "h": 97,
+          "displayWidth": 168,
+          "alt": "Logo thật Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/11-e8b9cca425b7.jpg",
+          "w": 240,
+          "h": 135,
+          "displayWidth": 350,
+          "alt": "Ảnh bài viết tuyển dụng Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/12-c19871ab7d7a.jpg",
+          "w": 240,
+          "h": 160,
+          "displayWidth": 350,
+          "alt": "Ảnh bài viết về mỹ phẩm và dược phẩm",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/13-09a3f3f5085b.png",
+          "w": 178,
+          "h": 76,
+          "displayWidth": 170,
+          "alt": "Logo footer Tatra",
+          "broken": false
+        }
+      ],
+      "sections": [
+        {
+          "name": "hero",
+          "y": 122,
+          "h": 590
+        },
+        {
+          "name": "about",
+          "y": 712,
+          "h": 585
+        },
+        {
+          "name": "categories",
+          "y": 1297,
+          "h": 634
+        },
+        {
+          "name": "product-section",
+          "y": 1931,
+          "h": 545
+        },
+        {
+          "name": "brand-statement",
+          "y": 2476,
+          "h": 180
+        },
+        {
+          "name": "news",
+          "y": 2656,
+          "h": 681
+        }
+      ],
+      "font": "Quicksand, \"Segoe UI\", sans-serif"
+    },
+    {
+      "label": "wide",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 1920,
+      "viewportWidth": 1920,
+      "bodyHeight": 3909,
+      "header": {
+        "left": 70,
+        "right": 1850,
+        "width": 1780,
+        "height": 89
+      },
+      "about": {
+        "left": 0,
+        "right": 1920,
+        "width": 1920,
+        "height": 438
+      },
+      "categories": {
+        "left": 114,
+        "right": 1806,
+        "width": 1692,
+        "height": 436
+      },
+      "products": {
+        "left": 70,
+        "right": 1850,
+        "width": 1780,
+        "height": 429
+      },
+      "news": {
+        "left": 114,
+        "right": 1806,
+        "width": 1692,
+        "height": 432
+      },
+      "footer": {
+        "left": 70,
+        "right": 1850,
+        "width": 1780,
+        "height": 332
+      },
+      "headline": {
+        "left": 114,
+        "right": 1806,
+        "width": 1692,
+        "height": 58
+      },
+      "images": [
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/01-33c755f287d4.png",
+          "w": 227,
+          "h": 97,
+          "displayWidth": 135,
+          "alt": "Logo gốc Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/02-1ce3ba81a1a7.jpg",
+          "w": 1920,
+          "h": 848,
+          "displayWidth": 1550,
+          "alt": "Banner gốc Tatra – Miếng dán hạ sốt Aikido, hình ảnh mẹ và bé",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/03-1b3370019797.jpg",
+          "w": 400,
+          "h": 400,
+          "displayWidth": 410,
+          "alt": "Ảnh giới thiệu gốc của Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/04-609c431d0c1a.jpg",
+          "w": 960,
+          "h": 959,
+          "displayWidth": 245,
+          "alt": "Ảnh nhóm Dược phẩm tại website Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/05-c25a1cbee427.jpg",
+          "w": 200,
+          "h": 200,
+          "displayWidth": 200,
+          "alt": "Ảnh nhóm Thiết bị y tế tại website Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/06-4061979d2a7f.jpg",
+          "w": 200,
+          "h": 200,
+          "displayWidth": 200,
+          "alt": "Ảnh nhóm Mỹ phẩm tại website Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/07-322ce074a3da.jpg",
+          "w": 200,
+          "h": 200,
+          "displayWidth": 200,
+          "alt": "Ảnh nhóm Thực phẩm bảo vệ sức khỏe tại website Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/08-12d2191d8726.jpg",
+          "w": 600,
+          "h": 600,
+          "displayWidth": 374,
+          "alt": "Kem giảm đau ECOSIP – ảnh gốc Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/09-5e641213c809.jpg",
+          "w": 600,
+          "h": 600,
+          "displayWidth": 422,
+          "alt": "Miếng dán lạnh Cool Patch – ảnh gốc Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/10-caf3d43db285.jpg",
+          "w": 600,
+          "h": 600,
+          "displayWidth": 374,
+          "alt": "Miếng dán chườm lạnh Cool-Kid Extra – ảnh gốc Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/01-33c755f287d4.png",
+          "w": 227,
+          "h": 97,
+          "displayWidth": 168,
+          "alt": "Logo thật Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/11-e8b9cca425b7.jpg",
+          "w": 240,
+          "h": 135,
+          "displayWidth": 350,
+          "alt": "Ảnh bài viết tuyển dụng Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/12-c19871ab7d7a.jpg",
+          "w": 240,
+          "h": 160,
+          "displayWidth": 350,
+          "alt": "Ảnh bài viết về mỹ phẩm và dược phẩm",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/13-09a3f3f5085b.png",
+          "w": 178,
+          "h": 76,
+          "displayWidth": 170,
+          "alt": "Logo footer Tatra",
+          "broken": false
+        }
+      ],
+      "sections": [
+        {
+          "name": "hero",
+          "y": 122,
+          "h": 590
+        },
+        {
+          "name": "about",
+          "y": 712,
+          "h": 596
+        },
+        {
+          "name": "categories",
+          "y": 1308,
+          "h": 690
+        },
+        {
+          "name": "product-section",
+          "y": 1998,
+          "h": 600
+        },
+        {
+          "name": "brand-statement",
+          "y": 2598,
+          "h": 180
+        },
+        {
+          "name": "news",
+          "y": 2778,
+          "h": 713
+        }
+      ],
+      "font": "Quicksand, \"Segoe UI\", sans-serif"
+    },
+    {
+      "label": "mobile",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 390,
+      "viewportWidth": 390,
+      "bodyHeight": 5130,
+      "header": {
+        "left": 0,
+        "right": 390,
+        "width": 390,
+        "height": 72
+      },
+      "about": {
+        "left": 0,
+        "right": 390,
+        "width": 390,
+        "height": 754
+      },
+      "categories": {
+        "left": 12,
+        "right": 378,
+        "width": 366,
+        "height": 650
+      },
+      "products": {
+        "left": 0,
+        "right": 390,
+        "width": 390,
+        "height": 816
+      },
+      "news": {
+        "left": 12,
+        "right": 378,
+        "width": 366,
+        "height": 1106
+      },
+      "footer": {
+        "left": 0,
+        "right": 390,
+        "width": 390,
+        "height": 566
+      },
+      "headline": {
+        "left": 12,
+        "right": 378,
+        "width": 366,
+        "height": 51
+      },
+      "images": [
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/01-33c755f287d4.png",
+          "w": 227,
+          "h": 97,
+          "displayWidth": 112,
+          "alt": "Logo gốc Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/02-1ce3ba81a1a7.jpg",
+          "w": 1920,
+          "h": 848,
+          "displayWidth": 390,
+          "alt": "Banner gốc Tatra – Miếng dán hạ sốt Aikido, hình ảnh mẹ và bé",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/03-1b3370019797.jpg",
+          "w": 400,
+          "h": 400,
+          "displayWidth": 342,
+          "alt": "Ảnh giới thiệu gốc của Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/04-609c431d0c1a.jpg",
+          "w": 960,
+          "h": 959,
+          "displayWidth": 160,
+          "alt": "Ảnh nhóm Dược phẩm tại website Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/05-c25a1cbee427.jpg",
+          "w": 200,
+          "h": 200,
+          "displayWidth": 160,
+          "alt": "Ảnh nhóm Thiết bị y tế tại website Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/06-4061979d2a7f.jpg",
+          "w": 200,
+          "h": 200,
+          "displayWidth": 160,
+          "alt": "Ảnh nhóm Mỹ phẩm tại website Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/07-322ce074a3da.jpg",
+          "w": 200,
+          "h": 200,
+          "displayWidth": 160,
+          "alt": "Ảnh nhóm Thực phẩm bảo vệ sức khỏe tại website Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/08-12d2191d8726.jpg",
+          "w": 600,
+          "h": 600,
+          "displayWidth": 163,
+          "alt": "Kem giảm đau ECOSIP – ảnh gốc Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/09-5e641213c809.jpg",
+          "w": 600,
+          "h": 600,
+          "displayWidth": 163,
+          "alt": "Miếng dán lạnh Cool Patch – ảnh gốc Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/10-caf3d43db285.jpg",
+          "w": 600,
+          "h": 600,
+          "displayWidth": 166,
+          "alt": "Miếng dán chườm lạnh Cool-Kid Extra – ảnh gốc Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/01-33c755f287d4.png",
+          "w": 227,
+          "h": 97,
+          "displayWidth": 105,
+          "alt": "Logo thật Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/11-e8b9cca425b7.jpg",
+          "w": 240,
+          "h": 135,
+          "displayWidth": 350,
+          "alt": "Ảnh bài viết tuyển dụng Tatra",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/12-c19871ab7d7a.jpg",
+          "w": 240,
+          "h": 160,
+          "displayWidth": 350,
+          "alt": "Ảnh bài viết về mỹ phẩm và dược phẩm",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/13-09a3f3f5085b.png",
+          "w": 178,
+          "h": 76,
+          "displayWidth": 138,
+          "alt": "Logo footer Tatra",
+          "broken": false
+        }
+      ],
+      "sections": [
+        {
+          "name": "hero",
+          "y": 105,
+          "h": 215
+        },
+        {
+          "name": "about",
+          "y": 320,
+          "h": 864
+        },
+        {
+          "name": "categories",
+          "y": 1184,
+          "h": 849
+        },
+        {
+          "name": "product-section",
+          "y": 2033,
+          "h": 926
+        },
+        {
+          "name": "brand-statement",
+          "y": 2959,
+          "h": 192
+        },
+        {
+          "name": "news",
+          "y": 3151,
+          "h": 1315
+        }
+      ],
+      "font": "Quicksand, \"Segoe UI\", sans-serif"
+    }
+  ]
+}
