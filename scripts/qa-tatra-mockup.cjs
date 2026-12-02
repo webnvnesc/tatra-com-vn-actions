@@ -66,6 +66,10 @@ const scenarios=[
      const after=section?getComputedStyle(section,'::after'):null;
      return {
        images:section?.querySelectorAll('img').length??-1,
+       backgroundPhoto:section?.querySelector('.brand-promise-photo')?.getAttribute('src')||'',
+       backgroundRendered:section?.querySelector('.brand-promise-photo')?.naturalWidth||0,
+       featureCount:section?.querySelectorAll('.brand-feature').length??-1,
+       tint:!!section?.querySelector('.brand-promise-shade'),
        dividers:section?.querySelectorAll('.brand-divider').length??-1,
        heading:title?.textContent?.trim()||'',
        before:before?.content||'',
@@ -73,7 +77,11 @@ const scenarios=[
        width:section?.scrollWidth||0
      };
    });
-   if(statement.images!==0)failures.push('Duplicate logo in brand statement');
+   if(statement.images!==1)failures.push('Expected one verified original background photo');
+   if(!statement.backgroundPhoto.includes('servicep')&&!statement.backgroundPhoto.includes('/design-preview/assets/'))failures.push('Brand photo is not a Tatra original asset');
+   if(statement.backgroundRendered===0)failures.push('Tatra brand photo failed to load');
+   if(statement.featureCount!==3)failures.push('Expected 3 Tatra field highlights');
+   if(!statement.tint)failures.push('Photo tint missing');
    if(statement.dividers!==0)failures.push('Hairline divider remains in statement');
    if(statement.before!=='none'||statement.after!=='none')failures.push('Decorative hairline pseudo elements remain');
    if(!statement.heading.includes('Improving')||!statement.heading.includes('Quality of Life'))failures.push('Brand slogan missing');
