@@ -1,0 +1,29 @@
+name: QA Tatra interactive mockup
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/qa-tatra-mockup.cjs'
+      - '.github/workflows/qa-tatra-mockup.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.57.0
+      - name: Verify real deployed mockup interaction
+        run: node scripts/qa-tatra-mockup.cjs
+      - name: Export screenshots and QA report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tatra-interactive-mockup-qa
+          path: qa-mockup/
+          retention-days: 14
