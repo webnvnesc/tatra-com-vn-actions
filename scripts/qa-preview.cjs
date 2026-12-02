@@ -28,6 +28,7 @@ const output=path.resolve('qa-preview');fs.mkdirSync(output,{recursive:true});
    if(!info.font.toLowerCase().includes('quicksand'))failures.push('Quicksand missing');
    if(info.lang!=='vi')failures.push('non-vietnamese lang');
    if(info.overflowX)failures.push('horizontal overflow');
+   if(info.images.length)failures.push('broken images: '+info.images.slice(0,5).join(', '));
    if(errors.length)failures.push('js error '+errors.join(';'));
    if(item.name==='catalogue'&&info.productCount<30)failures.push('expected 30 products, got '+info.productCount);
    if(item.name==='news'&&info.articleCount<10)failures.push('expected 10+ articles');
