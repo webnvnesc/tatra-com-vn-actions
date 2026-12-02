@@ -1,6 +1,6 @@
 {
   "site": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/tatra-home-real.html",
-  "capturedAt": "2026-12-02T15:13:38.780Z",
+  "capturedAt": "2026-12-02T17:04:32.470Z",
   "summary": [
     {
       "label": "desktop",
@@ -8,12 +8,12 @@
       "errors": [],
       "scrollWidth": 1440,
       "viewportWidth": 1440,
-      "bodyHeight": 3758,
+      "bodyHeight": 4107,
       "header": {
         "left": 0,
         "right": 1440,
         "width": 1440,
-        "height": 89
+        "height": 84
       },
       "about": {
         "left": 0,
@@ -43,7 +43,7 @@
         "left": 0,
         "right": 1440,
         "width": 1440,
-        "height": 336
+        "height": 331
       },
       "headline": {
         "left": 30,
@@ -56,20 +56,36 @@
           "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/01-33c755f287d4.png",
           "w": 227,
           "h": 97,
-          "displayWidth": 135,
-          "alt": "Logo gốc Tatra",
+          "displayWidth": 172,
+          "alt": "Logo chính thức Tatra",
           "broken": false
         },
         {
           "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/02-1ce3ba81a1a7.jpg",
           "w": 1920,
           "h": 848,
-          "displayWidth": 1440,
-          "alt": "Banner gốc Tatra – Miếng dán hạ sốt Aikido, hình ảnh mẹ và bé",
+          "displayWidth": 1473,
+          "alt": "Banner Tatra – Miếng dán hạ sốt Aikido",
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/03-1b3370019797.jpg",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/03-4dce7e93ef5b.jpg",
+          "w": 1920,
+          "h": 1080,
+          "displayWidth": 1457,
+          "alt": "Banner giới thiệu sản phẩm Tatra – ảnh gốc số 2",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/04-4458318bb9d0.jpg",
+          "w": 1640,
+          "h": 924,
+          "displayWidth": 1490,
+          "alt": "Banner giới thiệu sản phẩm Tatra – ảnh gốc số 3",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/05-1b3370019797.jpg",
           "w": 400,
           "h": 400,
           "displayWidth": 410,
@@ -77,7 +93,7 @@
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/04-609c431d0c1a.jpg",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/06-609c431d0c1a.jpg",
           "w": 960,
           "h": 959,
           "displayWidth": 245,
@@ -85,7 +101,7 @@
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/05-c25a1cbee427.jpg",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/07-c25a1cbee427.jpg",
           "w": 200,
           "h": 200,
           "displayWidth": 200,
@@ -93,7 +109,7 @@
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/06-4061979d2a7f.jpg",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/08-4061979d2a7f.jpg",
           "w": 200,
           "h": 200,
           "displayWidth": 200,
@@ -101,7 +117,7 @@
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/07-322ce074a3da.jpg",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/09-322ce074a3da.jpg",
           "w": 200,
           "h": 200,
           "displayWidth": 200,
@@ -109,7 +125,7 @@
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/08-12d2191d8726.jpg",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/10-12d2191d8726.jpg",
           "w": 600,
           "h": 600,
           "displayWidth": 287,
@@ -117,7 +133,7 @@
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/09-5e641213c809.jpg",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/11-5e641213c809.jpg",
           "w": 600,
           "h": 600,
           "displayWidth": 324,
@@ -125,7 +141,7 @@
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/10-caf3d43db285.jpg",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/12-caf3d43db285.jpg",
           "w": 600,
           "h": 600,
           "displayWidth": 287,
@@ -133,15 +149,15 @@
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/01-33c755f287d4.png",
-          "w": 227,
-          "h": 97,
-          "displayWidth": 168,
-          "alt": "Logo thật Tatra",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/13-9038cae7fad8.jpg",
+          "w": 0,
+          "h": 0,
+          "displayWidth": 1511,
+          "alt": "",
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/11-e8b9cca425b7.jpg",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/14-e8b9cca425b7.jpg",
           "w": 240,
           "h": 135,
           "displayWidth": 350,
@@ -149,7 +165,7 @@
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/12-c19871ab7d7a.jpg",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/15-c19871ab7d7a.jpg",
           "w": 240,
           "h": 160,
           "displayWidth": 350,
@@ -157,7 +173,7 @@
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/13-09a3f3f5085b.png",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/16-09a3f3f5085b.png",
           "w": 178,
           "h": 76,
           "displayWidth": 170,
@@ -168,32 +184,32 @@
       "sections": [
         {
           "name": "hero",
-          "y": 122,
-          "h": 590
+          "y": 117,
+          "h": 600
         },
         {
           "name": "about",
-          "y": 712,
+          "y": 717,
           "h": 585
         },
         {
           "name": "categories",
-          "y": 1297,
+          "y": 1302,
           "h": 634
         },
         {
           "name": "product-section",
-          "y": 1931,
+          "y": 1936,
           "h": 545
         },
         {
           "name": "brand-statement",
-          "y": 2476,
-          "h": 180
+          "y": 2481,
+          "h": 529
         },
         {
           "name": "news",
-          "y": 2656,
+          "y": 3010,
           "h": 681
         }
       ],
@@ -205,12 +221,12 @@
       "errors": [],
       "scrollWidth": 1920,
       "viewportWidth": 1920,
-      "bodyHeight": 3909,
+      "bodyHeight": 4595,
       "header": {
         "left": 70,
         "right": 1850,
         "width": 1780,
-        "height": 89
+        "height": 84
       },
       "about": {
         "left": 0,
@@ -240,7 +256,7 @@
         "left": 70,
         "right": 1850,
         "width": 1780,
-        "height": 332
+        "height": 360
       },
       "headline": {
         "left": 114,
@@ -253,20 +269,36 @@
           "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/01-33c755f287d4.png",
           "w": 227,
           "h": 97,
-          "displayWidth": 135,
-          "alt": "Logo gốc Tatra",
+          "displayWidth": 172,
+          "alt": "Logo chính thức Tatra",
           "broken": false
         },
         {
           "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/02-1ce3ba81a1a7.jpg",
           "w": 1920,
           "h": 848,
-          "displayWidth": 1550,
-          "alt": "Banner gốc Tatra – Miếng dán hạ sốt Aikido, hình ảnh mẹ và bé",
+          "displayWidth": 1963,
+          "alt": "Banner Tatra – Miếng dán hạ sốt Aikido",
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/03-1b3370019797.jpg",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/03-4dce7e93ef5b.jpg",
+          "w": 1920,
+          "h": 1080,
+          "displayWidth": 1945,
+          "alt": "Banner giới thiệu sản phẩm Tatra – ảnh gốc số 2",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/04-4458318bb9d0.jpg",
+          "w": 1640,
+          "h": 924,
+          "displayWidth": 1987,
+          "alt": "Banner giới thiệu sản phẩm Tatra – ảnh gốc số 3",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/05-1b3370019797.jpg",
           "w": 400,
           "h": 400,
           "displayWidth": 410,
@@ -274,7 +306,7 @@
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/04-609c431d0c1a.jpg",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/06-609c431d0c1a.jpg",
           "w": 960,
           "h": 959,
           "displayWidth": 245,
@@ -282,7 +314,7 @@
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/05-c25a1cbee427.jpg",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/07-c25a1cbee427.jpg",
           "w": 200,
           "h": 200,
           "displayWidth": 200,
@@ -290,7 +322,7 @@
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/06-4061979d2a7f.jpg",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/08-4061979d2a7f.jpg",
           "w": 200,
           "h": 200,
           "displayWidth": 200,
@@ -298,7 +330,7 @@
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/07-322ce074a3da.jpg",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/09-322ce074a3da.jpg",
           "w": 200,
           "h": 200,
           "displayWidth": 200,
@@ -306,7 +338,7 @@
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/08-12d2191d8726.jpg",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/10-12d2191d8726.jpg",
           "w": 600,
           "h": 600,
           "displayWidth": 374,
@@ -314,7 +346,7 @@
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/09-5e641213c809.jpg",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/11-5e641213c809.jpg",
           "w": 600,
           "h": 600,
           "displayWidth": 422,
@@ -322,7 +354,7 @@
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/10-caf3d43db285.jpg",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/12-caf3d43db285.jpg",
           "w": 600,
           "h": 600,
           "displayWidth": 374,
@@ -330,15 +362,15 @@
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/01-33c755f287d4.png",
-          "w": 227,
-          "h": 97,
-          "displayWidth": 168,
-          "alt": "Logo thật Tatra",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/13-9038cae7fad8.jpg",
+          "w": 0,
+          "h": 0,
+          "displayWidth": 2013,
+          "alt": "",
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/11-e8b9cca425b7.jpg",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/14-e8b9cca425b7.jpg",
           "w": 240,
           "h": 135,
           "displayWidth": 350,
@@ -346,7 +378,7 @@
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/12-c19871ab7d7a.jpg",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/15-c19871ab7d7a.jpg",
           "w": 240,
           "h": 160,
           "displayWidth": 350,
@@ -354,7 +386,7 @@
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/13-09a3f3f5085b.png",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/16-09a3f3f5085b.png",
           "w": 178,
           "h": 76,
           "displayWidth": 170,
@@ -365,32 +397,32 @@
       "sections": [
         {
           "name": "hero",
-          "y": 122,
-          "h": 590
+          "y": 117,
+          "h": 800
         },
         {
           "name": "about",
-          "y": 712,
+          "y": 917,
           "h": 596
         },
         {
           "name": "categories",
-          "y": 1308,
+          "y": 1513,
           "h": 690
         },
         {
           "name": "product-section",
-          "y": 1998,
+          "y": 2203,
           "h": 600
         },
         {
           "name": "brand-statement",
-          "y": 2598,
-          "h": 180
+          "y": 2803,
+          "h": 633
         },
         {
           "name": "news",
-          "y": 2778,
+          "y": 3436,
           "h": 713
         }
       ],
@@ -402,12 +434,12 @@
       "errors": [],
       "scrollWidth": 390,
       "viewportWidth": 390,
-      "bodyHeight": 5130,
+      "bodyHeight": 5837,
       "header": {
         "left": 0,
         "right": 390,
         "width": 390,
-        "height": 72
+        "height": 70
       },
       "about": {
         "left": 0,
@@ -437,7 +469,7 @@
         "left": 0,
         "right": 390,
         "width": 390,
-        "height": 566
+        "height": 864
       },
       "headline": {
         "left": 12,
@@ -450,20 +482,36 @@
           "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/01-33c755f287d4.png",
           "w": 227,
           "h": 97,
-          "displayWidth": 112,
-          "alt": "Logo gốc Tatra",
+          "displayWidth": 138,
+          "alt": "Logo chính thức Tatra",
           "broken": false
         },
         {
           "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/02-1ce3ba81a1a7.jpg",
           "w": 1920,
           "h": 848,
-          "displayWidth": 390,
-          "alt": "Banner gốc Tatra – Miếng dán hạ sốt Aikido, hình ảnh mẹ và bé",
+          "displayWidth": 399,
+          "alt": "Banner Tatra – Miếng dán hạ sốt Aikido",
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/03-1b3370019797.jpg",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/03-4dce7e93ef5b.jpg",
+          "w": 1920,
+          "h": 1080,
+          "displayWidth": 395,
+          "alt": "Banner giới thiệu sản phẩm Tatra – ảnh gốc số 2",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/04-4458318bb9d0.jpg",
+          "w": 1640,
+          "h": 924,
+          "displayWidth": 404,
+          "alt": "Banner giới thiệu sản phẩm Tatra – ảnh gốc số 3",
+          "broken": false
+        },
+        {
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/05-1b3370019797.jpg",
           "w": 400,
           "h": 400,
           "displayWidth": 342,
@@ -471,7 +519,7 @@
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/04-609c431d0c1a.jpg",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/06-609c431d0c1a.jpg",
           "w": 960,
           "h": 959,
           "displayWidth": 160,
@@ -479,7 +527,7 @@
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/05-c25a1cbee427.jpg",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/07-c25a1cbee427.jpg",
           "w": 200,
           "h": 200,
           "displayWidth": 160,
@@ -487,7 +535,7 @@
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/06-4061979d2a7f.jpg",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/08-4061979d2a7f.jpg",
           "w": 200,
           "h": 200,
           "displayWidth": 160,
@@ -495,7 +543,7 @@
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/07-322ce074a3da.jpg",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/09-322ce074a3da.jpg",
           "w": 200,
           "h": 200,
           "displayWidth": 160,
@@ -503,7 +551,7 @@
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/08-12d2191d8726.jpg",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/10-12d2191d8726.jpg",
           "w": 600,
           "h": 600,
           "displayWidth": 163,
@@ -511,7 +559,7 @@
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/09-5e641213c809.jpg",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/11-5e641213c809.jpg",
           "w": 600,
           "h": 600,
           "displayWidth": 163,
@@ -519,7 +567,7 @@
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/10-caf3d43db285.jpg",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/12-caf3d43db285.jpg",
           "w": 600,
           "h": 600,
           "displayWidth": 166,
@@ -527,15 +575,15 @@
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/01-33c755f287d4.png",
-          "w": 227,
-          "h": 97,
-          "displayWidth": 105,
-          "alt": "Logo thật Tatra",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/13-9038cae7fad8.jpg",
+          "w": 0,
+          "h": 0,
+          "displayWidth": 409,
+          "alt": "",
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/11-e8b9cca425b7.jpg",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/14-e8b9cca425b7.jpg",
           "w": 240,
           "h": 135,
           "displayWidth": 350,
@@ -543,7 +591,7 @@
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/12-c19871ab7d7a.jpg",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/15-c19871ab7d7a.jpg",
           "w": 240,
           "h": 160,
           "displayWidth": 350,
@@ -551,7 +599,7 @@
           "broken": false
         },
         {
-          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/13-09a3f3f5085b.png",
+          "src": "https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/assets/16-09a3f3f5085b.png",
           "w": 178,
           "h": 76,
           "displayWidth": 138,
@@ -562,32 +610,32 @@
       "sections": [
         {
           "name": "hero",
-          "y": 105,
-          "h": 215
+          "y": 103,
+          "h": 175
         },
         {
           "name": "about",
-          "y": 320,
+          "y": 278,
           "h": 864
         },
         {
           "name": "categories",
-          "y": 1184,
+          "y": 1142,
           "h": 849
         },
         {
           "name": "product-section",
-          "y": 2033,
+          "y": 1991,
           "h": 926
         },
         {
           "name": "brand-statement",
-          "y": 2959,
-          "h": 192
+          "y": 2917,
+          "h": 630
         },
         {
           "name": "news",
-          "y": 3151,
+          "y": 3547,
           "h": 1315
         }
       ],
