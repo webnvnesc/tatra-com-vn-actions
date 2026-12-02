@@ -1,0 +1,29 @@
+name: QA Tatra published demo
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/qa-preview.cjs'
+      - '.github/workflows/qa-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.57.0
+      - name: Audit deployed Pages via Chromium
+        run: node scripts/qa-preview.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tatra-live-quicksand-qa
+          path: qa-preview/
+          if-no-files-found: warn
+          retention-days: 14
