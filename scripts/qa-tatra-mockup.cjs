@@ -59,6 +59,12 @@ const scenarios=[
      if(layout.logo&&layout.nav.left-layout.logo.right<25)failures.push('Logo and nav overlap or are too close');
      if(layout.contact&&layout.contact.left-layout.nav.right<25)failures.push('Nav and contact overlap or are too close');
    }
+   // Brand background is lazy-loaded. Scroll into view and await image decode before asserting.
+   await page.locator('.brand-statement').scrollIntoViewIfNeeded();
+   await page.locator('.brand-promise-photo').evaluate(async img=>{
+     if(!img.complete)await new Promise(resolve=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',resolve,{once:true});setTimeout(resolve,9000)});
+     if(img.naturalWidth)await img.decode().catch(()=>{});
+   });
    const statement=await page.evaluate(()=>{
      const section=document.querySelector('.brand-statement');
      const title=section?.querySelector('h2');
@@ -121,15 +127,18 @@ const scenarios=[
    const slides=page.locator('[data-hero-slide]');
    if(await slides.count()!==3)failures.push('Not three original banners');
    else{
-    await page.locator('[data-hero-next]').click();
-    if(await slides.nth(1).getAttribute('aria-hidden')!=='false')failures.push('Next slider does not show second slide');
-    await page.locator('[data-hero-prev]').click();
-    if(await slides.nth(0).getAttribute('aria-hidden')!=='false')failures.push('Previous slider does not return to first slide');
+    // Autoplay can advance while image checks run, so assert relative transitions.
+    const current=async()=>page.locator('[data-hero-slide][aria-hidden="false"]').evaluate(el=>[...el.parentElement.children].indexOf(el));
     const pause=page.locator('[data-hero-pause]');
     await pause.click();
     if(await pause.getAttribute('aria-pressed')!=='true')failures.push('Slider pause failed');
+    const start=await current();
     await page.locator('[data-hero-next]').click();
-    if(await slides.nth(1).getAttribute('aria-hidden')!=='false')failures.push('Manual slide while paused failed');
+    if(await current()!==(start+1)%3)failures.push('Next slider does not advance relative to current slide');
+    await page.locator('[data-hero-prev]').click();
+    if(await current()!==start)failures.push('Previous slider does not return relative to current slide');
+    await page.locator('[data-hero-next]').click();
+    if(await current()!==(start+1)%3)failures.push('Manual slide while paused failed');
     await pause.click();
     if(await pause.getAttribute('aria-pressed')!=='false')failures.push('Slider resume failed');
    }
