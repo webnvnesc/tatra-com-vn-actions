@@ -82,6 +82,12 @@ jobs:
           test -s dist/chuyen-muc/hoat-dong-khac/index.html
           test -s dist/lich-su-hinh-thanh/index.html
           test -s dist/chuyen-muc/suc-khoe-doi-song/index.html
+          test -s dist/danh-muc/san-pham-khac/index.html
+          test -s dist/noi-dung/huong-dan-mua-hang/index.html
+          test -s dist/noi-dung/phuong-thuc-thanh-toan/index.html
+          grep -q 'tatra-interior-v1' dist/lich-su-hinh-thanh/index.html
+          grep -q 'tatra-interior-v1' dist/lien-he/index.html
+          grep -q 'tatra-interior-v1' dist/danh-muc/san-pham-khac/index.html
           test -s dist/index.html
           mkdir -p dist/design-preview
           cp public/design-preview/tatra-home-real.html dist/design-preview/tatra-home-real.html
