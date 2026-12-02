@@ -39,7 +39,7 @@ const scenarios=[
      await toggle.click();
      if(await toggle.getAttribute('aria-expanded')!=='true')failures.push('Click dropdown did not expand');
      if(await menu.locator('.nav-sub-items a').count()<5)failures.push('Product submenu links missing');
-     if(!await menu.locator('.nav-sub').isVisible())failures.push('Dropdown invisible');
+     try{await menu.locator('.nav-sub').waitFor({state:'visible',timeout:2200})}catch{failures.push('Dropdown invisible')}
      await page.keyboard.press('Escape');
      if(await toggle.getAttribute('aria-expanded')!=='false')failures.push('Escape did not close dropdown');
     }
@@ -50,10 +50,10 @@ const scenarios=[
      await button.click();
      const drawer=page.locator('[data-mobile-nav]');
      if(await button.getAttribute('aria-expanded')!=='true')failures.push('Mobile drawer did not open');
-     if(!await drawer.isVisible())failures.push('Mobile drawer invisible');
+     try{await drawer.waitFor({state:'visible',timeout:2200})}catch{failures.push('Mobile drawer invisible')}
      const group=drawer.locator('[data-mobile-group]').filter({hasText:'Sản phẩm'});
-     await group.locator('summary').click();
-     if(!await group.getAttribute('open'))failures.push('Mobile product accordion did not open');
+     await group.locator('summary').click({timeout:6000});
+     if(!(await group.evaluate(el=>el.open)))failures.push('Mobile product accordion did not open');
      if(await group.locator('a').count()<5)failures.push('Mobile product destinations missing');
      await page.screenshot({path:path.join(output,sc.name+'-menu.jpg'),type:'jpeg',quality:72,timeout:30000});
      await page.keyboard.press('Escape');
