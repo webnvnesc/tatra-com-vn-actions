@@ -1,0 +1,103 @@
+name: Build Astro Private on Public Runner
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: "Astro source branch, tag, or commit"
+        required: false
+        default: "main"
+        type: string
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: tatra-public-build-preview
+  cancel-in-progress: true
+
+jobs:
+  build-and-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout public orchestrator
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Require read-only source token
+        shell: bash
+        env:
+          TOKEN_PRESENT: ${{ secrets.TATRA_ASTRO_READ_TOKEN != '' }}
+        run: |
+          if [[ "$TOKEN_PRESENT" != 'true' ]]; then
+            echo "::error::Set TATRA_ASTRO_READ_TOKEN in this public repo's Actions secrets (fine-grained token: read-only Contents on webnvnesc/tatra-com-vn-astro)."
+            exit 1
+          fi
+
+      - name: Checkout private Astro source
+        uses: actions/checkout@v4
+        with:
+          repository: webnvnesc/tatra-com-vn-astro
+          ref: ${{ inputs.source_ref || 'main' }}
+          token: ${{ secrets.TATRA_ASTRO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install and build Astro (private source never uploaded)
+        working-directory: private-source
+        env:
+          GITHUB_PAGES: "true"
+          GITHUB_PAGES_BASE: /tatra-com-vn-actions/
+        run: |
+          npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+          npm run build
+          node scripts/rewrite-preview-links.cjs
+          test -s dist/index.html
+          test -s dist/san-pham/index.html
+          test -s dist/lien-he/index.html
+          if grep -R -Ei '(/cart|/checkout|thêm vào giỏ|mua ngay)' dist --include='*.html'; then
+            echo "::error::Demo must not contain ecommerce links"
+            exit 1
+          fi
+          if grep -R -E 'TATRA_ASTRO_READ_TOKEN|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}' dist --include='*.html' --include='*.js'; then
+            echo "::error::Unexpected credentials in static build"
+            exit 1
+          fi
+
+      - name: Prepare deploy directory
+        shell: bash
+        run: |
+          mkdir -p site-output
+          cp -a private-source/dist/. site-output/
+          test -s site-output/index.html
+
+      - name: Remove private source from job workspace
+        shell: bash
+        run: rm -rf private-source
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload site-only artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site-output/
+
+      - name: Publish Tatra demo on GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
