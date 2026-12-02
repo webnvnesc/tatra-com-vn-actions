@@ -42,6 +42,18 @@ fs.mkdirSync(out,{recursive:true});
    await page.evaluate(()=>{document.querySelectorAll('[data-motion]').forEach(el=>el.classList.add('motion-visible'))});
    await page.waitForTimeout(700);
    await page.screenshot({path:path.join(out,'tatra-home-after-'+label+'.jpg'),fullPage:true,type:'jpeg',quality:72,timeout:55000});
+   if(label==='desktop'){
+     const altUrls=[
+       ['about_bg','https://bizweb.dktcdn.net/100/322/438/themes/673466/assets/about_bg.jpg?1756890023953'],
+       ['servicep','https://bizweb.dktcdn.net/100/322/438/themes/673466/assets/servicep.jpg?1756890023953'],
+       ['slider_2','https://bizweb.dktcdn.net/100/322/438/themes/673466/assets/slider_2.jpg?1756890023953'],
+       ['slider_3','https://bizweb.dktcdn.net/100/322/438/themes/673466/assets/slider_3.jpg?1756890023953']
+     ];
+     await page.setContent('<html><head><style>body{font-family:Arial;margin:0;background:#ebf3f9}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}.item{background:white;padding:9px}.item h2{font-size:16px;margin:0 0 8px}.item img{width:100%;height:350px;object-fit:contain;background:#dbeaf6}</style></head><body><div class="grid">'+altUrls.map(([name,url])=>'<div class="item"><h2>'+name+'</h2><img src="'+url+'"></div>').join('')+'</div></body></html>');
+     await page.evaluate(async()=>{await Promise.race([Promise.all([...document.images].map(img=>img.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,12000))])});
+     await page.screenshot({path:path.join(out,'tatra-verified-background-candidates.jpg'),fullPage:true,type:'jpeg',quality:82,timeout:45000});
+   }
+
    summary.push({label,status:response.status(),errors,...info});
    console.log('SCREENSHOT',label,JSON.stringify({status:response.status(),header:info.header,section:info.sections,broken:info.images.filter(i=>i.broken).map(i=>i.src),width:info.scrollWidth}));
    await context.close();
