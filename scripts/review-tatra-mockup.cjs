@@ -31,6 +31,13 @@ fs.mkdirSync(out,{recursive:true});
     const imgs=[...document.querySelectorAll('img')].map(i=>({src:i.currentSrc||i.src,w:i.naturalWidth,h:i.naturalHeight,displayWidth:Math.round(i.getBoundingClientRect().width),alt:i.alt,broken:i.complete&&i.naturalWidth===0}));
     return {scrollWidth:document.documentElement.scrollWidth,viewportWidth:innerWidth,bodyHeight:document.documentElement.scrollHeight,header:getRect('.header-body'),about:getRect('.about-content'),categories:getRect('.cat-grid'),products:getRect('.product-section-inner'),news:getRect('.news-grid'),footer:getRect('.footer-columns'),headline:getRect('.sec-heading'),images:imgs,sections:[...document.querySelectorAll('main>section')].map(e=>({name:e.className,y:Math.round(e.getBoundingClientRect().top+scrollY),h:Math.round(e.getBoundingClientRect().height)})),font:getComputedStyle(document.body).fontFamily};
    });
+   // Snapshot the actual brand panel in-viewport; scroll-reveal content needs to settle.
+   const statement=page.locator('.brand-statement');
+   await statement.scrollIntoViewIfNeeded();
+   await page.waitForTimeout(950);
+   await statement.screenshot({path:path.join(out,'tatra-brand-panel-'+label+'.jpg'),type:'jpeg',quality:85,timeout:25000});
+   await page.evaluate(()=>{document.querySelectorAll('[data-motion]').forEach(el=>el.classList.add('motion-visible'))});
+   await page.waitForTimeout(700);
    await page.screenshot({path:path.join(out,'tatra-home-after-'+label+'.jpg'),fullPage:true,type:'jpeg',quality:72,timeout:55000});
    summary.push({label,status:response.status(),errors,...info});
    console.log('SCREENSHOT',label,JSON.stringify({status:response.status(),header:info.header,section:info.sections,broken:info.images.filter(i=>i.broken).map(i=>i.src),width:info.scrollWidth}));
