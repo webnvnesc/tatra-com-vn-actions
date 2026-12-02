@@ -11,6 +11,7 @@ const output=path.resolve('qa-preview');fs.mkdirSync(output,{recursive:true});
  {name:'catalogue',route:'san-pham/',width:1440,height:900},
  {name:'product-mobile',route:'san-pham/kem-giam-dau-ecosip/',width:390,height:844},
  {name:'news',route:'tin-tuc/',width:1440,height:900},
+ {name:'article',route:'bai-viet/tuyen-dung-vi-tri-trinh-duoc-vien-khu-vuc/',width:390,height:844},
  {name:'about-mobile',route:'gioi-thieu/',width:390,height:844}
  ];
  const results=[];let problems=0;
