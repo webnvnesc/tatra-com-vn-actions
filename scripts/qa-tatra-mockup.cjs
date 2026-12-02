@@ -42,9 +42,9 @@ const scenarios=[
    }
    const desktop=page.locator('.nav');
    const isDesktop=await desktop.isVisible();
-   if(sc.width>850&&!isDesktop)failures.push('Desktop nav hidden');
-   if(sc.width<=850&&isDesktop)failures.push('Desktop nav visible on mobile');
-   if(sc.width>850){
+   if(sc.width>1150&&!isDesktop)failures.push('Desktop nav hidden');
+   if(sc.width<=1150&&isDesktop)failures.push('Desktop nav visible on mobile');
+   if(sc.width>1150){
     const menu=page.locator('[data-nav-group]').filter({has:page.locator('.nav-parent:text-is("Sản phẩm")')});
     if(await menu.count()!==1)failures.push('Product menu missing');
     else{
