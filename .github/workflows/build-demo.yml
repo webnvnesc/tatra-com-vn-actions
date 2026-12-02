@@ -79,6 +79,7 @@ jobs:
           test -s dist/san-pham/index.html
           test -s dist/lien-he/index.html
           node scripts/audit-demo.mjs
+          node scripts/audit-interior.mjs
           test -s dist/chuyen-muc/hoat-dong-khac/index.html
           test -s dist/lich-su-hinh-thanh/index.html
           test -s dist/chuyen-muc/suc-khoe-doi-song/index.html
