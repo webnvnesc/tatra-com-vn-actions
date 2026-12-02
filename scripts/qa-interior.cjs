@@ -1,0 +1,108 @@
+'use strict';
+const {chromium}=require('playwright-core');
+const fs=require('node:fs'),path=require('node:path');
+const base='https://webnvnesc.github.io/tatra-com-vn-actions/';
+const output=path.resolve('qa-interior');
+fs.mkdirSync(output,{recursive:true});
+const routes=[
+ ['history','lich-su-hinh-thanh/'],
+ ['activities','chuyen-muc/hoat-dong-khac/'],
+ ['pharmaceuticals','danh-muc/duoc-pham/'],
+ ['medical','danh-muc/thiet-bi-y-te/'],
+ ['cosmetics','danh-muc/my-pham/'],
+ ['health-food','danh-muc/thuc-pham-bao-ve-suc-khoe/'],
+ ['other-products','danh-muc/san-pham-khac/'],
+ ['promotions','chuyen-muc/chuong-trinh-khuyen-mai/'],
+ ['health-news','chuyen-muc/suc-khoe-doi-song/'],
+ ['contact','lien-he/'],
+ ['privacy','noi-dung/chinh-sach/'],
+ ['shipping','noi-dung/chinh-sach-van-chuyen/'],
+ ['returns','noi-dung/chinh-sach-doi-tra/'],
+ ['terms','noi-dung/dieu-khoan/'],
+ ['purchase-guide','noi-dung/huong-dan-mua-hang/'],
+ ['payment-guide','noi-dung/phuong-thuc-thanh-toan/'],
+ ['all-news','tin-tuc/']
+];
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome',headless:true,args:['--no-sandbox']});
+ const results=[],problems=[];
+ try{
+  let deployed=false;
+  for(let retry=0;retry<24;retry++){
+   const p=await browser.newPage();
+   try{
+    const res=await p.goto(base+'lich-su-hinh-thanh/?qa_revision='+retry,{waitUntil:'domcontentloaded',timeout:35000});
+    if(res?.status()===200 && await p.locator('[data-interior-revision="tatra-interior-v1"]').count()){
+     deployed=true;console.log('INTERIOR_RELEASE_READY',retry+1);break;
+    }
+    console.log('INTERIOR_RELEASE_WAIT',retry+1,res?.status());
+   }catch(e){console.log('INTERIOR_RELEASE_RETRY',retry+1,e.message.slice(0,120))}
+   finally{await p.close()}
+   await new Promise(resolve=>setTimeout(resolve,10000));
+  }
+  if(!deployed)throw Error('The redesigned private-source release has not reached GitHub Pages');
+  const cases=[
+   ...routes.map(([name,route])=>({name,route,width:1440,height:900})),
+   ...['history','activities','pharmaceuticals','medical','cosmetics','health-food','other-products','promotions','health-news','contact','privacy','purchase-guide'].map(name=>{
+    const [,route]=routes.find(([n])=>n===name);
+    return {name:name+'-mobile',route,width:390,height:844};
+   }),
+   {name:'contact-small',route:'lien-he/',width:320,height:720},
+   {name:'history-wide',route:'lich-su-hinh-thanh/',width:1920,height:1080},
+   {name:'news-tablet',route:'chuyen-muc/suc-khoe-doi-song/',width:900,height:850}
+  ];
+  for(const c of cases){
+   const ctx=await browser.newContext({viewport:{width:c.width,height:c.height},deviceScaleFactor:1,locale:'vi-VN',hasTouch:c.width<800,isMobile:c.width<800});
+   const p=await ctx.newPage(),errors=[];
+   p.on('pageerror',e=>errors.push(e.message));
+   const failures=[];
+   try{
+    const url=new URL(c.route,base);url.searchParams.set('qa','interior_'+c.name);
+    const response=await p.goto(url.href,{waitUntil:'domcontentloaded',timeout:45000});
+    if(response?.status()!==200)failures.push('HTTP '+response?.status());
+    await p.evaluate(async()=>{
+     await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,2600))]);
+     for(let y=0;y<document.documentElement.scrollHeight;y+=Math.max(360,innerHeight-200)){
+      window.scrollTo(0,y);await new Promise(r=>setTimeout(r,18));
+     }
+     window.scrollTo(0,0);
+    });
+    const info=await p.evaluate(()=>{
+     const images=[...document.querySelectorAll('.in-article-media img')].filter(x=>x.complete&&x.naturalWidth===0).map(x=>x.src);
+     const h=document.querySelector('h1');
+     return {
+      heading:h?.textContent?.trim()||'',
+      version:!!document.querySelector('[data-interior-revision="tatra-interior-v1"]'),
+      overflowX:document.documentElement.scrollWidth>window.innerWidth,
+      font:getComputedStyle(document.body).fontFamily,
+      images,
+      policyNav:document.querySelectorAll('nav[aria-label="Các chính sách"] a').length,
+      productCards:document.querySelectorAll('a[href*="/san-pham/"]').length
+     };
+    });
+    if(!info.heading)failures.push('Missing page h1');
+    if(!info.version)failures.push('Interior design revision missing');
+    if(info.overflowX)failures.push('Horizontal overflow');
+    if(!info.font.toLowerCase().includes('quicksand'))failures.push('Quicksand missing');
+    if(info.images.length)failures.push('Article images unavailable: '+info.images.join(','));
+    if(errors.length)failures.push('JavaScript errors: '+errors.join(';'));
+    if(/^(privacy|shipping|returns|terms|purchase-guide|payment-guide)/.test(c.name)&&info.policyNav!==6)failures.push('Policy navigation incomplete');
+    if(c.name==='purchase-guide'&&await p.locator('text=NỘI DUNG LƯU TRỮ').count()===0)failures.push('Purchase archive notice missing');
+    if(c.name==='contact'&&await p.locator('a[href="tel:02462815896"]').count()===0)failures.push('Phone action missing');
+    if(c.width<800){
+     const mobile=p.locator('[data-menu-toggle]');
+     await mobile.click({timeout:6000});
+     if(await mobile.getAttribute('aria-expanded')!=='true')failures.push('Mobile menu did not open');
+     await mobile.click({timeout:6000});
+    }
+    await p.screenshot({path:path.join(output,c.name+'.jpg'),type:'jpeg',quality:70,fullPage:true,timeout:60000});
+    results.push({name:c.name,status:response?.status(),...info,failures});
+    console.log(failures.length?'FAIL':'PASS',c.name,JSON.stringify(failures));
+   }catch(e){failures.push(e.message);results.push({name:c.name,failures});console.log('FAIL',c.name,e.message)}
+   finally{if(failures.length)problems.push(c.name);await ctx.close()}
+  }
+ }finally{await browser.close()}
+ fs.writeFileSync(path.join(output,'results.json'),JSON.stringify({base,scenarios:results,failures:problems},null,2));
+ console.log('INTERIOR_QA_SUMMARY',JSON.stringify({total:results.length,passed:results.length-problems.length,failed:problems.length}));
+ if(problems.length)process.exitCode=1;
+})().catch(e=>{console.error(e.stack||e);process.exitCode=1});
