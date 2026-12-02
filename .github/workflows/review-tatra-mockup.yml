@@ -1,0 +1,33 @@
+name: Review Tatra real-asset mockup
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/review-tatra-mockup.cjs'
+      - '.github/workflows/review-tatra-mockup.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.57.0
+      - name: Screenshot deployed Tatra mockup and measure layout
+        run: node scripts/review-tatra-mockup.cjs
+      - name: Commit visual review files
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/visual-review/
+          if ! git diff --cached --quiet; then
+            git commit -m "test: capture Tatra mockup layout screenshots [skip ci]"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
