@@ -2,7 +2,7 @@
 const {chromium}=require('playwright-core'),fs=require('node:fs'),path=require('node:path');
 const base='https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/tatra-home-real.html';
 const output=path.resolve('qa-mockup');
-// Verify latest footer safe-area insets, centered menu, and interactions after deployment.
+// Verify newly published clean Tatra brand statement, footer insets and menu interactions.
 fs.mkdirSync(output,{recursive:true});
 const scenarios=[
  {name:'desktop-1440',width:1440,height:900},
