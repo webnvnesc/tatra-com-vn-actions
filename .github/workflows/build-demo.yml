@@ -76,10 +76,7 @@ jobs:
           test -s dist/index.html
           test -s dist/san-pham/index.html
           test -s dist/lien-he/index.html
-          if grep -R -Ei '(/cart|/checkout|thêm vào giỏ|mua ngay)' dist --include='*.html'; then
-            echo "::error::Demo must not contain ecommerce links"
-            exit 1
-          fi
+          node scripts/audit-demo.mjs
           if grep -R -E 'SOURCE_REPO_PAT|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}' dist --include='*.html' --include='*.js'; then
             echo "::error::Unexpected credentials in static build"
             exit 1
