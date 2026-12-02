@@ -2,6 +2,7 @@
 const {chromium}=require('playwright-core');
 const fs=require('node:fs'),path=require('node:path');
 const site='https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/tatra-home-real.html';
+// Visual check: original Tatra servicep image mission section after public deployment.
 const out=path.resolve('docs/visual-review');
 fs.mkdirSync(out,{recursive:true});
 (async()=>{
