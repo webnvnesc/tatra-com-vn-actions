@@ -1,0 +1,29 @@
+name: QA Tatra redesigned interior pages
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/qa-interior.cjs'
+      - '.github/workflows/qa-interior.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.57.0
+      - name: Verify 17 redesigned routes across desktop tablet and mobile
+        run: node scripts/qa-interior.cjs
+      - name: Upload browser QA screenshots and report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tatra-interior-qa
+          path: qa-interior/
+          retention-days: 14
