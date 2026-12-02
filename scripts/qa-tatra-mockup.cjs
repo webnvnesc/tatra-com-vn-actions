@@ -59,6 +59,24 @@ const scenarios=[
      if(layout.logo&&layout.nav.left-layout.logo.right<25)failures.push('Logo and nav overlap or are too close');
      if(layout.contact&&layout.contact.left-layout.nav.right<25)failures.push('Nav and contact overlap or are too close');
    }
+   const statement=await page.evaluate(()=>{
+     const section=document.querySelector('.brand-statement');
+     const title=section?.querySelector('h2');
+     const before=section?getComputedStyle(section,'::before'):null;
+     const after=section?getComputedStyle(section,'::after'):null;
+     return {
+       images:section?.querySelectorAll('img').length??-1,
+       dividers:section?.querySelectorAll('.brand-divider').length??-1,
+       heading:title?.textContent?.trim()||'',
+       before:before?.content||'',
+       after:after?.content||'',
+       width:section?.scrollWidth||0
+     };
+   });
+   if(statement.images!==0)failures.push('Duplicate logo in brand statement');
+   if(statement.dividers!==0)failures.push('Hairline divider remains in statement');
+   if(statement.before!=='none'||statement.after!=='none')failures.push('Decorative hairline pseudo elements remain');
+   if(!statement.heading.includes('Improving')||!statement.heading.includes('Quality of Life'))failures.push('Brand slogan missing');
    const desktop=page.locator('.nav');
    const isDesktop=await desktop.isVisible();
    if(sc.width>1150&&!isDesktop)failures.push('Desktop nav hidden');
