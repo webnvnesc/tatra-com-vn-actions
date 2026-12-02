@@ -1,6 +1,10 @@
 name: Build Astro Private on Public Runner
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-demo.yml'
   workflow_dispatch:
     inputs:
       source_ref:
