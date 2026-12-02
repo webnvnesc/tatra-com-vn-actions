@@ -91,6 +91,52 @@ const scenarios=[
    if(statement.dividers!==0)failures.push('Hairline divider remains in statement');
    if(statement.before!=='none'||statement.after!=='none')failures.push('Decorative hairline pseudo elements remain');
    if(!statement.heading.includes('Improving')||!statement.heading.includes('Quality of Life'))failures.push('Brand slogan missing');
+   // Validate the latest interface changes with real browser interactions.
+   const iconAlignment=await page.evaluate(()=>{
+     const items=['.header-contact','.about .action','.product-section .action','.brand-promise-link'];
+     return items.map(selector=>{
+       const el=document.querySelector(selector),svg=el?.querySelector('.cta-icon svg');
+       if(!el||!svg)return {selector,missing:true};
+       const a=el.getBoundingClientRect(),b=svg.getBoundingClientRect();
+       return {selector,difference:Math.round(Math.abs((a.top+a.height/2)-(b.top+b.height/2)))};
+     });
+   });
+   for(const item of iconAlignment){
+     if(item.missing&&sc.width>1150)failures.push('CTA icon missing '+item.selector);
+     if(!item.missing&&item.difference>3)failures.push('CTA icon misaligned '+item.selector+' by '+item.difference+'px');
+   }
+   const facebook=page.locator('.footer a[href="https://www.facebook.com/duocphamtatra"]');
+   if(await facebook.count()!==1)failures.push('Footer Facebook link missing');
+   const support=page.locator('[data-service-toggle]');
+   if(await support.count()!==1)failures.push('Floating service button missing');
+   else{
+     await support.click();
+     if(await support.getAttribute('aria-expanded')!=='true')failures.push('Service bubble did not open');
+     const panel=page.locator('[data-service-panel]');
+     if(!await panel.isVisible())failures.push('Service chat panel invisible');
+     await page.locator('[data-chat-prompt]').first().click();
+     if(await page.locator('.service-message-user').count()<1)failures.push('FAQ chat did not record question');
+     if(await page.locator('.service-message-agent').count()<2)failures.push('FAQ chat did not answer');
+     await page.locator('[data-chat-input]').fill('Địa chỉ công ty');
+     await page.locator('[data-chat-form] button[type="submit"]').click();
+     if(await page.locator('.service-message-user').count()<2)failures.push('Chat input send failed');
+     await page.locator('[data-service-close]').click();
+     if(await support.getAttribute('aria-expanded')!=='false')failures.push('Service bubble did not close');
+   }
+   // Article cards should use original-resolution sources, not the medium thumb path.
+   const articleSources=await page.locator('.news .story-photo img').evaluateAll(imgs=>imgs.map(img=>({url:img.currentSrc||img.src,complete:img.complete,width:img.naturalWidth})));
+   if(articleSources.some(image=>image.url.includes('/thumb/medium/')))failures.push('Article still uses small thumbnail');
+   if(articleSources.some(image=>image.complete&&image.width===0))failures.push('Original-resolution article image unavailable');
+   await page.evaluate(()=>window.scrollTo(0,380));
+   await page.waitForTimeout(400);
+   const stickyVisual=await page.evaluate(()=>{
+     const logo=document.querySelector('.header .brand img');
+     const header=document.querySelector('.header');
+     return {compact:header?.classList.contains('is-scrolled'),blur:getComputedStyle(header).backdropFilter,scale:getComputedStyle(logo).transform};
+   });
+   if(!stickyVisual.compact)failures.push('Sticky header did not become compact');
+   if(stickyVisual.blur==='none')failures.push('Sticky header blur missing');
+   if(stickyVisual.scale==='none')failures.push('Sticky logo scale missing');
    const desktop=page.locator('.nav');
    const isDesktop=await desktop.isVisible();
    if(sc.width>1150&&!isDesktop)failures.push('Desktop nav hidden');
