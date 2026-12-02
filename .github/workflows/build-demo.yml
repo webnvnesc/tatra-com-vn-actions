@@ -71,6 +71,7 @@ jobs:
           npm ci --no-audit --no-fund || npm install --no-audit --no-fund
           node scripts/sync-tatra.mjs
           node -e "const d=require('./src/data/source-content.json');if(d.products.length<20||d.articles.length<2)process.exit(1);console.log('SOURCE_IMPORT',JSON.stringify(d.meta))"
+          node -e "const d=require('./src/data/source-content.json');const imgs=[...d.articles,...d.products].map(x=>x.image).filter(Boolean);const http=imgs.filter(x=>x.startsWith('http:'));console.log('SOURCE_MEDIA',JSON.stringify({media:imgs.length,insecure:http.length,articles:d.articles.length}));if(http.length)process.exit(1)"
           npm run build
           node scripts/rewrite-preview-links.cjs
           test -s dist/index.html
