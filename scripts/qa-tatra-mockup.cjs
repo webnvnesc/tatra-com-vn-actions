@@ -1,0 +1,111 @@
+'use strict';
+const {chromium}=require('playwright-core'),fs=require('node:fs'),path=require('node:path');
+const base='https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/tatra-home-real.html';
+const output=path.resolve('qa-mockup');
+fs.mkdirSync(output,{recursive:true});
+const scenarios=[
+ {name:'desktop-1440',width:1440,height:900},
+ {name:'wide-1920',width:1920,height:1080},
+ {name:'tablet-900',width:900,height:850},
+ {name:'mobile-390',width:390,height:844},
+ {name:'mobile-320',width:320,height:700},
+ {name:'reduced-motion',width:390,height:844,motion:'reduce'}
+];
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome',headless:true,args:['--no-sandbox']});
+ const results=[];
+ try{
+ for(const sc of scenarios){
+  const context=await browser.newContext({viewport:{width:sc.width,height:sc.height},locale:'vi-VN',deviceScaleFactor:1,reducedMotion:sc.motion||'no-preference',isMobile:sc.width<800,hasTouch:sc.width<800});
+  const page=await context.newPage(),errors=[],failures=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  try{
+   const url=new URL(base);url.searchParams.set('qa','navmotion_'+process.env.GITHUB_SHA?.slice(0,8)+'_'+sc.name);
+   const response=await page.goto(url.href,{waitUntil:'domcontentloaded',timeout:45000});
+   if(!response||response.status()!==200)failures.push('HTTP '+response?.status());
+   await page.evaluate(async()=>{
+    await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,3000))]);
+    await Promise.race([Promise.all([...document.images].map(img=>img.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,6500))]);
+   });
+   const desktop=page.locator('.nav');
+   const isDesktop=await desktop.isVisible();
+   if(sc.width>850&&!isDesktop)failures.push('Desktop nav hidden');
+   if(sc.width<=850&&isDesktop)failures.push('Desktop nav visible on mobile');
+   if(sc.width>850){
+    const menu=page.locator('[data-nav-group]').filter({has:page.locator('.nav-parent:text-is("Sản phẩm")')});
+    if(await menu.count()!==1)failures.push('Product menu missing');
+    else{
+     const toggle=menu.locator('[data-nav-toggle]');
+     await toggle.click();
+     if(await toggle.getAttribute('aria-expanded')!=='true')failures.push('Click dropdown did not expand');
+     if(await menu.locator('.nav-sub-items a').count()<5)failures.push('Product submenu links missing');
+     if(!await menu.locator('.nav-sub').isVisible())failures.push('Dropdown invisible');
+     await page.keyboard.press('Escape');
+     if(await toggle.getAttribute('aria-expanded')!=='false')failures.push('Escape did not close dropdown');
+    }
+   }else{
+    const button=page.locator('[data-mobile-toggle]');
+    if(!await button.isVisible())failures.push('Mobile toggle hidden');
+    else{
+     await button.click();
+     const drawer=page.locator('[data-mobile-nav]');
+     if(await button.getAttribute('aria-expanded')!=='true')failures.push('Mobile drawer did not open');
+     if(!await drawer.isVisible())failures.push('Mobile drawer invisible');
+     const group=drawer.locator('[data-mobile-group]').filter({hasText:'Sản phẩm'});
+     await group.locator('summary').click();
+     if(!await group.getAttribute('open'))failures.push('Mobile product accordion did not open');
+     if(await group.locator('a').count()<5)failures.push('Mobile product destinations missing');
+     await page.screenshot({path:path.join(output,sc.name+'-menu.jpg'),type:'jpeg',quality:72,timeout:30000});
+     await page.keyboard.press('Escape');
+     if(await button.getAttribute('aria-expanded')!=='false')failures.push('Escape did not close mobile menu');
+    }
+   }
+   const slides=page.locator('[data-hero-slide]');
+   if(await slides.count()!==3)failures.push('Not three original banners');
+   else{
+    await page.locator('[data-hero-next]').click();
+    if(await slides.nth(1).getAttribute('aria-hidden')!=='false')failures.push('Next slider does not show second slide');
+    await page.locator('[data-hero-prev]').click();
+    if(await slides.nth(0).getAttribute('aria-hidden')!=='false')failures.push('Previous slider does not return to first slide');
+    const pause=page.locator('[data-hero-pause]');
+    await pause.click();
+    if(await pause.getAttribute('aria-pressed')!=='true')failures.push('Slider pause failed');
+    await page.locator('[data-hero-next]').click();
+    if(await slides.nth(1).getAttribute('aria-hidden')!=='false')failures.push('Manual slide while paused failed');
+    await pause.click();
+    if(await pause.getAttribute('aria-pressed')!=='false')failures.push('Slider resume failed');
+   }
+   if(sc.motion==='reduce'){
+    const animation=await page.locator('[data-hero-progress]').evaluate(el=>getComputedStyle(el).animationName);
+    if(animation!=='none')failures.push('Reduced motion still animates slider');
+   }
+   const info=await page.evaluate(()=>{
+    const broken=[...document.images].filter(x=>x.complete&&x.naturalWidth===0).map(x=>x.src);
+    const navLinks=[...document.querySelectorAll('[data-nav-sub] a')].length;
+    return {scrollWidth:document.documentElement.scrollWidth,viewport:innerWidth,broken,navLinks,images:document.images.length,bodyFont:getComputedStyle(document.body).fontFamily,heroHeight:document.querySelector('[data-hero]').getBoundingClientRect().height};
+   });
+   if(info.scrollWidth>info.viewport)failures.push('Horizontal overflow '+info.scrollWidth);
+   if(info.broken.length)failures.push('Broken images '+info.broken.join(', '));
+   if(!info.bodyFont.toLowerCase().includes('quicksand'))failures.push('Wrong font');
+   if(errors.length)failures.push('JS '+errors.join(';'));
+   // Scroll checks are deferred until the page is no longer focused on the slider.
+   await page.locator('.categories').scrollIntoViewIfNeeded();
+   await page.waitForTimeout(450);
+   const scrolled=await page.evaluate(()=>({sticky:document.querySelector('.header').classList.contains('is-scrolled'),backVisible:document.querySelector('[data-back-top]').classList.contains('is-visible')}));
+   if(!scrolled.sticky)failures.push('Sticky nav did not update');
+   if(!scrolled.backVisible)failures.push('Back-to-top did not show');
+   await page.locator('[data-back-top]').click();
+   await page.waitForTimeout(sc.motion==='reduce'?150:850);
+   if(await page.evaluate(()=>scrollY)>400)failures.push('Back to top failed');
+   await page.screenshot({path:path.join(output,sc.name+'.jpg'),fullPage:true,type:'jpeg',quality:72,timeout:55000});
+   results.push({name:sc.name,http:response?.status(),...info,failures,errors});
+   console.log(failures.length?'FAIL':'PASS',sc.name,JSON.stringify({failures,heroHeight:info.heroHeight,images:info.images,links:info.navLinks}));
+  }catch(e){failures.push(String(e.message));results.push({name:sc.name,failures,errors});console.log('FAIL',sc.name,JSON.stringify(failures));}
+  finally{await context.close();}
+ }
+ }finally{await browser.close()}
+ const failed=results.filter(x=>x.failures.length);
+ fs.writeFileSync(path.join(output,'report.json'),JSON.stringify({site:base,capturedAt:new Date().toISOString(),scenarios:results,failed:failed.length},null,2));
+ console.log('MOCKUP_QA_RESULT',JSON.stringify({total:results.length,passed:results.length-failed.length,failed:failed.length}));
+ if(failed.length)process.exitCode=1;
+})().catch(e=>{console.error(e.stack||e);process.exitCode=1});
