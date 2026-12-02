@@ -19,17 +19,22 @@ fs.mkdirSync(out,{recursive:true});
     for(let y=0;y<document.documentElement.scrollHeight;y+=step){window.scrollTo(0,y);await new Promise(r=>setTimeout(r,55))}
     window.scrollTo(0,0);
    });
-   await page.waitForTimeout(1200);
+   // Wait for locally bundled Tatra images before visual inspection.
+   await page.evaluate(async()=>{
+    const images=[...document.images];
+    await Promise.race([Promise.all(images.map(img=>img.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,9000))]);
+   });
+   await page.waitForTimeout(450);
    const info=await page.evaluate(()=>{
     const getRect=s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return {left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),height:Math.round(r.height)}};
     const imgs=[...document.querySelectorAll('img')].map(i=>({src:i.currentSrc||i.src,w:i.naturalWidth,h:i.naturalHeight,displayWidth:Math.round(i.getBoundingClientRect().width),alt:i.alt,broken:i.complete&&i.naturalWidth===0}));
     return {scrollWidth:document.documentElement.scrollWidth,viewportWidth:innerWidth,bodyHeight:document.documentElement.scrollHeight,header:getRect('.header-body'),about:getRect('.about-content'),categories:getRect('.cat-grid'),products:getRect('.product-section-inner'),news:getRect('.news-grid'),footer:getRect('.footer-columns'),headline:getRect('.sec-heading'),images:imgs,sections:[...document.querySelectorAll('main>section')].map(e=>({name:e.className,y:Math.round(e.getBoundingClientRect().top+scrollY),h:Math.round(e.getBoundingClientRect().height)})),font:getComputedStyle(document.body).fontFamily};
    });
-   await page.screenshot({path:path.join(out,'tatra-home-before-'+label+'.jpg'),fullPage:true,type:'jpeg',quality:72,timeout:55000});
+   await page.screenshot({path:path.join(out,'tatra-home-after-'+label+'.jpg'),fullPage:true,type:'jpeg',quality:72,timeout:55000});
    summary.push({label,status:response.status(),errors,...info});
    console.log('SCREENSHOT',label,JSON.stringify({status:response.status(),header:info.header,section:info.sections,broken:info.images.filter(i=>i.broken).map(i=>i.src),width:info.scrollWidth}));
    await context.close();
   }
  }finally{await browser.close()}
- fs.writeFileSync(path.join(out,'baseline.json'),JSON.stringify({site,capturedAt:new Date().toISOString(),summary},null,2));
+ fs.writeFileSync(path.join(out,'after.json'),JSON.stringify({site,capturedAt:new Date().toISOString(),summary},null,2));
 })().catch(e=>{console.error(e.stack||e);process.exitCode=1});
