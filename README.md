@@ -16,7 +16,7 @@ Repo này **public**, chỉ chứa workflow điều phối/build và hướng d�
    - Không cấp `Actions`, `Administration` hay `Contents: Write`.
    - Chọn thời hạn token ngắn, xoay vòng khi hết hạn.
 2. Thêm secret vào **repo public `tatra-com-vn-actions`** → Settings → Secrets and variables → Actions → New repository secret:
-   - **Name:** `TATRA_ASTRO_READ_TOKEN`
+   - **Name:** `SOURCE_REPO_PAT`
    - **Value:** token vừa tạo.
    - Không điền token vào file, commit, issue, workflow log hoặc chat.
 3. Repo Public → Settings → Pages → Build and deployment → Source: **GitHub Actions**.
