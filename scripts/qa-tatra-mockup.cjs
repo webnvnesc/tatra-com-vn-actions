@@ -18,7 +18,7 @@ const scenarios=[
  try{
  // GitHub Pages may briefly serve the previous deployment while a new Pages release propagates.
  // Block browser QA on a source-stamped revision rather than treating stale assets as UI regressions.
- const expectedRevision='tatra-20261203-support-v2';
+ const expectedRevision='tatra-20261203-news-v3';
  let revisionReady=false;
  for(let attempt=0;attempt<24;attempt++){
   const probe=await browser.newPage();
@@ -121,6 +121,18 @@ const scenarios=[
      if(item.missing&&sc.width>1150)failures.push('CTA icon missing '+item.selector);
      if(!item.missing&&item.difference>3)failures.push('CTA icon misaligned '+item.selector+' by '+item.difference+'px');
    }
+   // The activity card must show a verified Tatra article photo instead of the Ta. placeholder.
+   const activity=page.locator('.news .story').filter({has:page.locator('h3:text-is("Tatra Mừng Xuân 2018")')});
+   if(await activity.count()!==1)failures.push('Tatra activity article card missing');
+   else{
+     const href=await activity.getAttribute('href');
+     const image=activity.locator('.story-photo img');
+     if(!href?.includes('/tatra-mung-xuan-2018'))failures.push('Activity card does not link to the source article');
+     if(await image.count()!==1)failures.push('Activity card photo missing');
+     else if(await image.evaluate(img=>img.complete&&img.naturalWidth===0))failures.push('Activity article image could not load');
+   }
+   if(await page.locator('.accuracy').count())failures.push('Bottom mockup disclaimer still visible');
+   if((await page.locator('.footer-sub').innerText()).includes('Bản mockup duyệt giao diện'))failures.push('Footer still contains mockup disclaimer');
    const facebook=page.locator('.footer a[href="https://www.facebook.com/duocphamtatra"]');
    if(await facebook.count()!==1)failures.push('Footer Facebook link missing');
    const support=page.locator('[data-service-toggle]');
