@@ -28,6 +28,18 @@ const scenarios=[
     await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,3000))]);
     await Promise.race([Promise.all([...document.images].map(img=>img.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,6500))]);
    });
+   const layout=await page.evaluate(()=>{
+     const rect=(selector)=>{const el=document.querySelector(selector);if(!el)return null;const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,center:r.left+r.width/2}};
+     return {nav:rect('.header .nav'),logo:rect('.header .brand'),contact:rect('.header .header-contact'),header:rect('.header .header-body'),visibleHints:[...document.querySelectorAll('.nav-sub-hint')].filter(el=>el.getClientRects().length).length};
+   });
+   if(layout.visibleHints!==0)failures.push('Redundant submenu hint still visible');
+   if(sc.width>=1350&&layout.nav&&layout.header){
+     const offset=Math.abs(layout.nav.center-layout.header.center);
+     if(offset>34)failures.push('Main navigation is not centered ('+Math.round(offset)+'px)');
+     if(layout.nav.width>760)failures.push('Navigation items still too far apart ('+Math.round(layout.nav.width)+'px)');
+     if(layout.logo&&layout.nav.left-layout.logo.right<25)failures.push('Logo and nav overlap or are too close');
+     if(layout.contact&&layout.contact.left-layout.nav.right<25)failures.push('Nav and contact overlap or are too close');
+   }
    const desktop=page.locator('.nav');
    const isDesktop=await desktop.isVisible();
    if(sc.width>850&&!isDesktop)failures.push('Desktop nav hidden');
