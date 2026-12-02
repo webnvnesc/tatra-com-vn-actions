@@ -87,7 +87,7 @@ jobs:
           cp public/design-preview/tatra-home-real.html dist/design-preview/tatra-home-real.html
           node scripts/bundle-mockup-assets.mjs
           test -s dist/design-preview/tatra-home-real.html
-          grep -q 'data-mockup-revision="tatra-20261203-news-v3"' dist/design-preview/tatra-home-real.html
+          grep -q 'data-mockup-revision="tatra-20261203-menu-v4"' dist/design-preview/tatra-home-real.html
           test -s dist/design-preview/assets/manifest.json
           echo 'Tatra improved CTA footer Facebook support widget high-resolution article images and glass header'
           # Publish static mockup with real Tatra media alongside the existing site.
