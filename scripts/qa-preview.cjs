@@ -73,6 +73,18 @@ const output=path.resolve('qa-preview');fs.mkdirSync(output,{recursive:true});
     await page.screenshot({path:path.join(output,'home-mobile-menu.jpg'),type:'jpeg',quality:75,timeout:45000});
     await page.locator('[data-menu-toggle]').click();
    }
+   if(item.name==='activities'){
+    const pageTitle=await page.locator('h1').first().textContent();
+    if(!pageTitle?.includes('Hoạt động'))failures.push('Incorrect activity submenu destination');
+   }
+   if(item.name==='home-desktop'){
+    const slider=page.locator('[data-slider]');
+    if(await slider.count()){
+     await page.locator('[data-slider-next]').click();
+     if(await page.locator('[data-slide]').nth(1).getAttribute('aria-hidden')!=='false')failures.push('Slider did not advance by next arrow');
+     await page.locator('[data-slider-prev]').click();
+    }
+   }
    if(item.name==='catalogue'){
     const chips=page.locator('.filter-chip');
     if(await chips.count()>1){await chips.nth(1).click();const visible=await page.locator('.filtered-card:visible').count();if(visible===0)failures.push('category filter failed');}
