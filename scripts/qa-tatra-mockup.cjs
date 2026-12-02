@@ -16,6 +16,22 @@ const scenarios=[
  const browser=await chromium.launch({channel:'chrome',headless:true,args:['--no-sandbox']});
  const results=[];
  try{
+ // GitHub Pages may briefly serve the previous deployment while a new Pages release propagates.
+ // Block browser QA on a source-stamped revision rather than treating stale assets as UI regressions.
+ const expectedRevision='tatra-20261203-support-v2';
+ let revisionReady=false;
+ for(let attempt=0;attempt<24;attempt++){
+  const probe=await browser.newPage();
+  try{
+   const response=await probe.goto(base+'?revision_check='+expectedRevision+'&attempt='+attempt,{waitUntil:'domcontentloaded',timeout:25000});
+   const observed=await probe.locator('body').getAttribute('data-mockup-revision');
+   if(response?.status()===200&&observed===expectedRevision){revisionReady=true;console.log('DEPLOY_REVISION_READY',expectedRevision,'attempt',attempt+1);break}
+   console.log('DEPLOY_REVISION_PENDING',JSON.stringify({attempt:attempt+1,status:response?.status(),observed}));
+  }catch(error){console.log('DEPLOY_REVISION_RETRY',attempt+1,error.message.slice(0,160))}
+  finally{await probe.close()}
+  await new Promise(resolve=>setTimeout(resolve,10000));
+ }
+ if(!revisionReady)throw new Error('Latest Tatra mockup revision is not deployed: '+expectedRevision);
  for(const sc of scenarios){
   const context=await browser.newContext({viewport:{width:sc.width,height:sc.height},locale:'vi-VN',deviceScaleFactor:1,reducedMotion:sc.motion||'no-preference',isMobile:sc.width<800,hasTouch:sc.width<800});
   const page=await context.newPage(),errors=[],failures=[];
