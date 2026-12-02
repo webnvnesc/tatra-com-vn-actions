@@ -1,0 +1,21 @@
+name: Inspect original Tatra navigation and footer
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/inspect-nav-footer.cjs'
+      - '.github/workflows/inspect-ui.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.57.0
+      - run: node scripts/inspect-nav-footer.cjs
