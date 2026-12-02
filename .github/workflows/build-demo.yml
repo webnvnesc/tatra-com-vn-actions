@@ -79,6 +79,8 @@ jobs:
           test -s dist/san-pham/index.html
           test -s dist/lien-he/index.html
           node scripts/audit-demo.mjs
+          test -s dist/chuyen-muc/hoat-dong-khac/index.html
+          test -s dist/lich-su-hinh-thanh/index.html
           if grep -R -E 'SOURCE_REPO_PAT|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}' dist --include='*.html' --include='*.js'; then
             echo "::error::Unexpected credentials in static build"
             exit 1
