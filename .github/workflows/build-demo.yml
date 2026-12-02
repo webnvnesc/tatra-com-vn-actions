@@ -83,7 +83,10 @@ jobs:
           test -s dist/lich-su-hinh-thanh/index.html
           test -s dist/chuyen-muc/suc-khoe-doi-song/index.html
           test -s dist/index.html
-          # Trigger refreshed public preview for the interface refinement checkpoint.
+          mkdir -p dist/design-preview
+          cp public/design-preview/tatra-home-real.html dist/design-preview/tatra-home-real.html
+          test -s dist/design-preview/tatra-home-real.html
+          # Publish static mockup with real Tatra media alongside the existing site.
           if grep -R -E 'SOURCE_REPO_PAT|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}' dist --include='*.html' --include='*.js'; then
             echo "::error::Unexpected credentials in static build"
             exit 1
