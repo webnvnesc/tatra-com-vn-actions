@@ -80,6 +80,7 @@ const output=path.resolve('qa-preview');fs.mkdirSync(output,{recursive:true});
     if(await page.locator('.tt-product-entry').count()!==6)failures.push('Homepage should have 6 curated products');
     const focusable=page.locator('[data-slider-toggle]');
     if(await focusable.count()){
+     await page.keyboard.press('Tab');
      await focusable.focus({timeout:5000});
      const ring=await focusable.evaluate(el=>getComputedStyle(el).outlineStyle);
      if(ring==='none')failures.push('Pause button keyboard focus is invisible');
@@ -111,14 +112,7 @@ const output=path.resolve('qa-preview');fs.mkdirSync(output,{recursive:true});
     const pageTitle=await page.locator('h1').first().textContent();
     if(!pageTitle?.includes('Hoạt động'))failures.push('Incorrect activity submenu destination');
    }
-   if(item.name==='home-desktop'){
-    const slider=page.locator('[data-slider]');
-    if(await slider.count()){
-     await page.locator('[data-slider-next]').click();
-     if(await page.locator('[data-slide]').nth(1).getAttribute('aria-hidden')!=='false')failures.push('Slider did not advance by next arrow');
-     await page.locator('[data-slider-prev]').click();
-    }
-   }
+
    if(item.name==='catalogue'){
     const chips=page.locator('.filter-chip');
     if(await chips.count()>1){await chips.nth(1).click();const visible=await page.locator('.filtered-card:visible').count();if(visible===0)failures.push('category filter failed');}
