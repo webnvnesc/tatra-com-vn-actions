@@ -2,7 +2,7 @@
 const {chromium}=require('playwright-core'),fs=require('node:fs'),path=require('node:path');
 const base='https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/tatra-home-real.html';
 const output=path.resolve('qa-mockup');
-// Verify the latest published overlay portal and fixed back-to-top controls.
+// Verify compact centered desktop menu, removed submenu notes, and interactions after latest deployment.
 fs.mkdirSync(output,{recursive:true});
 const scenarios=[
  {name:'desktop-1440',width:1440,height:900},
