@@ -18,7 +18,7 @@ const scenarios=[
  try{
  // GitHub Pages may briefly serve the previous deployment while a new Pages release propagates.
  // Block browser QA on a source-stamped revision rather than treating stale assets as UI regressions.
- const expectedRevision='tatra-20261203-news-v3';
+ const expectedRevision='tatra-20261203-menu-v4';
  let revisionReady=false;
  for(let attempt=0;attempt<24;attempt++){
   const probe=await browser.newPage();
@@ -133,6 +133,27 @@ const scenarios=[
    }
    if(await page.locator('.accuracy').count())failures.push('Bottom mockup disclaimer still visible');
    if((await page.locator('.footer-sub').innerText()).includes('Bản mockup duyệt giao diện'))failures.push('Footer still contains mockup disclaimer');
+   // Menu flyouts must not animate the whole text-containing box or slide the links.
+   if(sc.width>=1350){
+     const hover=await page.evaluate(()=>{
+       const panel=document.querySelector('.header .nav-group .nav-sub');
+       const link=document.querySelector('.header .nav-sub-items a');
+       if(!panel||!link)return null;
+       return {
+         transform:getComputedStyle(panel).transform,
+         transition:getComputedStyle(panel).transitionProperty,
+         linkTransform:getComputedStyle(link).transform
+       };
+     });
+     if(!hover)failures.push('Menu flyout missing');
+     else{
+       if(hover.transform!=='none')failures.push('Menu flyout still transforms: '+hover.transform);
+       if(hover.linkTransform!=='none')failures.push('Menu text link still transforms: '+hover.linkTransform);
+       if(hover.transition.includes('transform'))failures.push('Menu flyout still animates transforms');
+     }
+     const testLink=page.locator('.header [data-nav-group] .nav-sub-items a').first();
+     await testLink.evaluate(el=>{el.dispatchEvent(new MouseEvent('mouseenter',{bubbles:true}))});
+   }
    const facebook=page.locator('.footer a[href="https://www.facebook.com/duocphamtatra"]');
    if(await facebook.count()!==1)failures.push('Footer Facebook link missing');
    const support=page.locator('[data-service-toggle]');
