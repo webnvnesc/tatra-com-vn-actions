@@ -8,6 +8,7 @@ const output=path.resolve('qa-preview');fs.mkdirSync(output,{recursive:true});
  {name:'home-desktop',route:'',width:1440,height:900},
  {name:'home-mobile',route:'',width:390,height:844},
  {name:'home-small',route:'',width:320,height:720},
+ {name:'home-reduced-motion',route:'',width:390,height:844,reducedMotion:true},
  {name:'catalogue',route:'san-pham/',width:1440,height:900},
  {name:'product-mobile',route:'san-pham/kem-giam-dau-ecosip/',width:390,height:844},
  {name:'news',route:'tin-tuc/',width:1440,height:900},
@@ -20,7 +21,7 @@ const output=path.resolve('qa-preview');fs.mkdirSync(output,{recursive:true});
  const results=[];let problems=0;
  try{
  for(const item of scenarios){
-  const ctx=await browser.newContext({viewport:{width:item.width,height:item.height},deviceScaleFactor:1,locale:'vi-VN',isMobile:item.width<700,hasTouch:item.width<700});
+  const ctx=await browser.newContext({viewport:{width:item.width,height:item.height},deviceScaleFactor:1,locale:'vi-VN',isMobile:item.width<700,hasTouch:item.width<700,reducedMotion:item.reducedMotion?'reduce':'no-preference'});
   const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   try{
    const response=await page.goto(new URL(item.route,base).href,{waitUntil:'domcontentloaded',timeout:45000});
@@ -57,6 +58,29 @@ const output=path.resolve('qa-preview');fs.mkdirSync(output,{recursive:true});
     const newsImages=await page.locator('.tt-editorial .tt-story-image img').count();
     if(newsImages<2)failures.push('Home editorial photos missing');
     if(!await page.locator('.footer-company').count())failures.push('Corporate footer missing');
+    const pause=page.locator('[data-slider-toggle]');
+    if(await pause.count()!==1)failures.push('Pause/play control missing');
+    else{
+     await pause.click();
+     if(await pause.getAttribute('aria-pressed')!=='true')failures.push('Pause state not announced');
+     if(!(await pause.getAttribute('aria-label'))?.includes('Tiếp tục'))failures.push('Resume label missing when paused');
+     await page.locator('[data-slider-next]').click();
+     if(await slides.nth(1).getAttribute('aria-hidden')!=='false')failures.push('Manual slide change broken while paused');
+     await pause.click();
+     if(await pause.getAttribute('aria-pressed')!=='false')failures.push('Play state not restored');
+    }
+    if(await page.locator('.tt-product-entry').count()!==6)failures.push('Homepage should have 6 curated products');
+    const focusable=page.locator('[data-slider-toggle]');
+    await focusable.focus();
+    const ring=await focusable.evaluate(el=>getComputedStyle(el).outlineStyle);
+    if(ring==='none')failures.push('Pause button keyboard focus is invisible');
+
+   }
+   if(item.name==='home-reduced-motion'){
+    const sliderPausedByPreference=await page.locator('[data-slider-progress]').evaluate(el=>getComputedStyle(el).animationName==='none');
+    if(!sliderPausedByPreference)failures.push('Reduced motion should disable slider progress animation');
+    const visibleContent=await page.locator('.tt-about-copy').evaluate(el=>getComputedStyle(el).opacity);
+    if(visibleContent==='0')failures.push('Reveal content hidden under reduced motion');
    }
    if(item.name==='home-mobile'){
     await page.locator('[data-menu-toggle]').click();
