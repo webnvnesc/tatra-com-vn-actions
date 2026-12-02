@@ -87,6 +87,10 @@ const output=path.resolve('qa-preview');fs.mkdirSync(output,{recursive:true});
     }
 
    }
+   if(item.name==='home-desktop'&&await page.locator('[data-slider-toggle]').count()){
+    const pauseLabel=await page.locator('[data-slider-toggle]').getAttribute('aria-label');
+    if(!pauseLabel||!/(Tạm dừng|Tiếp tục)/.test(pauseLabel))failures.push('Carousel toggle lacks meaningful accessible label');
+   }
    if(item.name==='home-reduced-motion'){
     const sliderPausedByPreference=await page.locator('[data-slider-progress]').evaluate(el=>getComputedStyle(el).animationName==='none');
     if(!sliderPausedByPreference)failures.push('Reduced motion should disable slider progress animation');
