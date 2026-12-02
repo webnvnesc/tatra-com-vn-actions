@@ -3,6 +3,7 @@ const fs=require('node:fs');
 const {chromium}=require('playwright-core');
 const root='https://www.tatra.com.vn';
 const urlPaths=['/','/sitemap.xml','/robots.txt','/products.json?limit=250','/collections.json?limit=250','/pages.json?limit=250','/tin-tuc','/duoc-pham','/thiet-bi-y-te','/my-pham','/thuc-pham-bao-ve-suc-khoe','/gioi-thieu','/lien-he'];
+// Probe only public pages and product catalogue for the design migration.
 const inspected=[];
 const browserPaths=['/','/duoc-pham','/thiet-bi-y-te','/my-pham','/thuc-pham-bao-ve-suc-khoe','/tin-tuc','/hoat-dong-khac','/gioi-thieu','/lien-he','/kem-giam-dau-ecosip','/tuyen-dung-vi-tri-trinh-duoc-vien-khu-vuc'];
 async function request(p){
