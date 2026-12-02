@@ -33,6 +33,25 @@ const scenarios=[
      return {nav:rect('.header .nav'),logo:rect('.header .brand'),contact:rect('.header .header-contact'),header:rect('.header .header-body'),visibleHints:[...document.querySelectorAll('.nav-sub-hint')].filter(el=>el.getClientRects().length).length};
    });
    if(layout.visibleHints!==0)failures.push('Redundant submenu hint still visible');
+   const footerInset=await page.evaluate(()=>{
+     const footer=document.querySelector('.footer');
+     const columns=document.querySelector('.footer .footer-columns');
+     const copyright=document.querySelector('.footer .footer-sub>.container');
+     if(!footer||!columns||!copyright)return null;
+     const fr=footer.getBoundingClientRect(),cr=columns.getBoundingClientRect(),last=copyright.getBoundingClientRect();
+     const style=getComputedStyle(columns);
+     const first=columns.firstElementChild?.getBoundingClientRect();
+     return {leftInset:Math.round((first?.left||0)-fr.left),rightInset:Math.round(fr.right-cr.right+parseFloat(style.paddingRight)),copyrightLeft:Math.round(last.left-fr.left+parseFloat(getComputedStyle(copyright).paddingLeft)),columns:Math.round(cr.width),paddingLeft:style.paddingLeft};
+   });
+   if(!footerInset)failures.push('Footer missing');
+   else{
+     const minimum=sc.width<=560?20:sc.width<=1000?24:38;
+     if(footerInset.leftInset<minimum)failures.push('Footer logo too close to left edge ('+footerInset.leftInset+'px)');
+     if(footerInset.rightInset<minimum)failures.push('Footer content too close to right edge ('+footerInset.rightInset+'px)');
+     if(footerInset.copyrightLeft<minimum)failures.push('Copyright too close to edge ('+footerInset.copyrightLeft+'px)');
+     console.log('FOOTER_INSET',sc.name,JSON.stringify(footerInset));
+   }
+
    if(sc.width>=1350&&layout.nav&&layout.header){
      const offset=Math.abs(layout.nav.center-layout.header.center);
      if(offset>34)failures.push('Main navigation is not centered ('+Math.round(offset)+'px)');
