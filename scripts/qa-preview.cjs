@@ -12,7 +12,10 @@ const output=path.resolve('qa-preview');fs.mkdirSync(output,{recursive:true});
  {name:'product-mobile',route:'san-pham/kem-giam-dau-ecosip/',width:390,height:844},
  {name:'news',route:'tin-tuc/',width:1440,height:900},
  {name:'article',route:'bai-viet/tuyen-dung-vi-tri-trinh-duoc-vien-khu-vuc/',width:390,height:844},
- {name:'about-mobile',route:'gioi-thieu/',width:390,height:844}
+ {name:'about-mobile',route:'gioi-thieu/',width:390,height:844},
+ {name:'history',route:'lich-su-hinh-thanh/',width:390,height:844},
+ {name:'activities',route:'chuyen-muc/hoat-dong-khac/',width:1440,height:900},
+ {name:'medical-category',route:'danh-muc/thiet-bi-y-te/',width:390,height:844}
  ];
  const results=[];let problems=0;
  try{
@@ -23,7 +26,7 @@ const output=path.resolve('qa-preview');fs.mkdirSync(output,{recursive:true});
    const response=await page.goto(new URL(item.route,base).href,{waitUntil:'domcontentloaded',timeout:45000});
    await page.evaluate(async()=>{try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,4000))]);}catch{}const h=Math.min(10000,document.documentElement.scrollHeight);for(let y=0;y<h;y+=Math.max(300,innerHeight-160)){scrollTo(0,y);await new Promise(r=>setTimeout(r,40));}scrollTo(0,0);});
    await page.waitForTimeout(750);
-   const info=await page.evaluate(()=>({title:document.title,lang:document.documentElement.lang,font:getComputedStyle(document.body).fontFamily,overflowX:document.documentElement.scrollWidth>innerWidth,productCount:document.querySelectorAll('.filtered-card').length,articleCount:document.querySelectorAll('.news-card').length,slideCount:document.querySelectorAll('.source-slide').length,images:[...document.querySelectorAll('img')].filter(i=>i.complete&&i.naturalWidth===0).map(i=>i.src).slice(0,15)}));
+   const info=await page.evaluate(()=>({title:document.title,lang:document.documentElement.lang,font:getComputedStyle(document.body).fontFamily,overflowX:document.documentElement.scrollWidth>innerWidth,productCount:document.querySelectorAll('.filtered-card').length,articleCount:document.querySelectorAll('.news-card').length,slideCount:document.querySelectorAll('[data-slide]').length,images:[...document.querySelectorAll('img')].filter(i=>i.complete&&i.naturalWidth===0).map(i=>i.src).slice(0,15)}));
    const failures=[];
    if(!response||response.status()>=400)failures.push('bad response '+response?.status());
    if(!info.font.toLowerCase().includes('quicksand'))failures.push('Quicksand missing');
@@ -34,6 +37,36 @@ const output=path.resolve('qa-preview');fs.mkdirSync(output,{recursive:true});
    if(item.name==='catalogue'&&info.productCount<30)failures.push('expected 30 products, got '+info.productCount);
    if(item.name==='news'&&info.articleCount<10)failures.push('expected 10+ articles');
    if(item.name.startsWith('home')&&info.slideCount!==3)failures.push('expected three original banners');
+   if(item.name==='home-desktop'){
+    const menu=page.locator('.desktop-nav .nav-node').filter({hasText:'Sản phẩm'});
+    if(await menu.count()!==1)failures.push('Product submenu missing');
+    else{
+     await menu.locator('.nav-expand').click();
+     if(await menu.locator('.nav-panel-links a').count()<5)failures.push('Product submenu destinations missing');
+     if(await menu.locator('.nav-expand').getAttribute('aria-expanded')!=='true')failures.push('Desktop menu did not expand');
+    }
+    const slides=page.locator('[data-slide]');
+    if(await slides.count()===3){
+     const initially=await slides.nth(0).getAttribute('aria-hidden');
+     await page.locator('[data-slider-next]').click();
+     const after=await slides.nth(1).getAttribute('aria-hidden');
+     if(initially!=='false'||after!=='false')failures.push('Slider next does not switch slides');
+     await page.locator('[data-slider-prev]').click();
+     if(await slides.nth(0).getAttribute('aria-hidden')!=='false')failures.push('Slider previous does not switch back');
+    }
+    const newsImages=await page.locator('.tt-editorial .tt-story-image img').count();
+    if(newsImages<2)failures.push('Home editorial photos missing');
+    if(!await page.locator('.footer-company').count())failures.push('Corporate footer missing');
+   }
+   if(item.name==='home-mobile'){
+    await page.locator('[data-menu-toggle]').click();
+    const groups=page.locator('.mobile-group');
+    if(await groups.count()<4)failures.push('Mobile submenu groups missing');
+    const productGroup=groups.filter({hasText:'Sản phẩm'});
+    await productGroup.locator('summary').click();
+    if(await productGroup.locator('.mobile-subnav a').count()<5)failures.push('Mobile product submenu links missing');
+    await page.locator('[data-menu-toggle]').click();
+   }
    if(item.name==='home-mobile'){
     await page.locator('[data-menu-toggle]').click();
     if(await page.locator('[data-menu-toggle]').getAttribute('aria-expanded')!=='true')failures.push('mobile menu does not open');
