@@ -88,7 +88,7 @@ jobs:
           node scripts/bundle-mockup-assets.mjs
           test -s dist/design-preview/tatra-home-real.html
           test -s dist/design-preview/assets/manifest.json
-          echo 'Tatra mockup dropdown and overlay stacking fixes included'
+          echo 'Tatra mockup portalled mobile navigation and interaction fixes included'
           # Publish static mockup with real Tatra media alongside the existing site.
           if grep -R -E 'SOURCE_REPO_PAT|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}' dist --include='*.html' --include='*.js'; then
             echo "::error::Unexpected credentials in static build"
