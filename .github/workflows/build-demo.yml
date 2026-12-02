@@ -107,6 +107,9 @@ jobs:
         with:
           path: site-output/
 
+      - name: Allow artifact metadata to propagate
+        run: sleep 15
+
       - name: Publish Tatra demo on GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
