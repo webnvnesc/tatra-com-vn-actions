@@ -1,5 +1,5 @@
 name: Build Astro Private on Public Runner
-# Build verification: sticky policy sidebar and readable active navigation
+# Build verification: readable active tabs across Tatra news/category navigation
 
 on:
   push:
