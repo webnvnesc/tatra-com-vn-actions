@@ -1,0 +1,65 @@
+name: QA Tatra category hero text
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/qa-category-hero.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  category:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.57.0
+      - name: Verify cleaned category hero on 360px mobile
+        shell: bash
+        run: |
+          mkdir -p qa-category
+          node - <<'NODE'
+          const {chromium}=require('playwright-core');
+          const fs=require('node:fs');
+          const url='https://webnvnesc.github.io/tatra-com-vn-actions/danh-muc/thiet-bi-y-te/';
+          (async()=>{
+            const browser=await chromium.launch({headless:true,channel:'chrome',args:['--no-sandbox']});
+            const ctx=await browser.newContext({viewport:{width:360,height:640},deviceScaleFactor:2});
+            const p=await ctx.newPage();
+            let ready=false;
+            for(let i=0;i<24;i++){
+              const r=await p.goto(url+'?hero_text_qa='+i,{waitUntil:'networkidle',timeout:45000});
+              if(r?.status()===200){
+                const text=await p.locator('[data-interior-revision] p').allTextContents().catch(()=>[]);
+                const joined=text.join(' ');
+                if(!/<\/?p\b/i.test(joined)){ready=true;break}
+              }
+              await new Promise(r=>setTimeout(r,8000));
+            }
+            if(!ready)throw new Error('Clean category hero not deployed');
+            const hero=await p.locator('[data-interior-revision]');
+            const body=await hero.innerText();
+            const failures=[];
+            if(/<\/?p\b/i.test(body))failures.push('raw <p> tag visible');
+            if(/<\/?[a-z][^>]*>/i.test(body))failures.push('raw HTML tag visible');
+            if(!body.includes('Thiết bị y tế'))failures.push('category title missing');
+            if(document?.noop){} // keep script deterministic
+            const geom=await hero.boundingBox();
+            if(!geom||geom.width>362)failures.push('hero overflow');
+            await p.screenshot({path:'qa-category/thiet-bi-y-te-360.png',fullPage:false});
+            fs.writeFileSync('qa-category/report.json',JSON.stringify({body,geom,failures},null,2));
+            console.log(failures.length?'FAIL':'PASS','CATEGORY_HERO_360',JSON.stringify({body:body.slice(0,500),geom,failures}));
+            console.log('CATEGORY_HERO_QA',JSON.stringify({passed:failures.length?0:1,total:1}));
+            await browser.close();
+            if(failures.length)process.exitCode=1;
+          })().catch(e=>{console.error(e.stack||e);process.exitCode=1});
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tatra-category-hero-360
+          path: qa-category/
+          retention-days: 14
