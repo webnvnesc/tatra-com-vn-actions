@@ -74,6 +74,19 @@ jobs:
                 const yearsText=await p.locator('[data-history-year="2017"]').innerText();
                 if(!yearsText.includes('GMP-WHO'))failures.push('2017 GMP-WHO milestone missing');
                 if(data.cards.some(c=>c.width<120||c.height<120))failures.push('History card unexpectedly small');
+                if(s.w<=390){
+                  const toggle=p.locator('[data-mobile-toggle]');
+                  await toggle.click({timeout:5000});
+                  const drawer=p.locator('[data-mobile-nav]');
+                  await p.waitForTimeout(450);
+                  if(!(await drawer.isVisible()))failures.push('Mobile drawer failed to open');
+                  const panelVisible=await drawer.evaluate(el=>getComputedStyle(el).clipPath);
+                  if(panelVisible.includes('100%'))failures.push('Mobile drawer remained clipped open');
+                  await p.locator('[data-mobile-close]').click({timeout:5000});
+                  await p.waitForTimeout(450);
+                  if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth))failures.push('Horizontal overflow after menu close');
+                }
+
                 await p.screenshot({path:'qa-history/'+s.name+'.png',fullPage:true,timeout:60000});
                 results.push({size:s.name,...data,failures});
                 console.log(failures.length?'FAIL':'PASS',s.name,JSON.stringify(failures));
