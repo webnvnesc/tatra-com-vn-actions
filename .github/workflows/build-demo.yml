@@ -1,5 +1,5 @@
 name: Build Astro Private on Public Runner
-# CI verification: approved identical header + clean Tailwind subpages; no demo labels
+# CI verification: final Tatra company history, approved shared header, and clean content
 
 on:
   push:
