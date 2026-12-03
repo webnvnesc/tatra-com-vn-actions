@@ -1,5 +1,5 @@
 name: Build Astro Private on Public Runner
-# Build verification: 360px footer padding, readable groups, compact support controls
+# Build verification: strip HTML tags from product-category hero descriptions
 
 on:
   push:
