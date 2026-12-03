@@ -118,7 +118,7 @@ const routes=[
       document.body.style.scrollBehavior='auto';
       window.scrollTo({top:0,left:0,behavior:'instant'});
     });
-    await p.waitForFunction(()=>window.scrollY<1,{timeout:3000}).catch(()=>{});
+    await p.waitForFunction(()=>window.scrollY<1,null,{timeout:3000}).catch(()=>{});
     const currentHeader=await p.evaluate(geometry);
     const expectedHeader=headerGeometry.get(key);
     if(expectedHeader){
