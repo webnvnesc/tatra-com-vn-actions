@@ -1,0 +1,86 @@
+name: QA Tatra historical timeline
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/qa-tatra-history.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  timeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.57.0
+      - name: QA original history milestones and responsive cards
+        shell: bash
+        run: |
+          mkdir -p qa-history
+          node - <<'NODE'
+          const {chromium}=require('playwright-core');
+          const fs=require('node:fs');
+          const home='https://webnvnesc.github.io/tatra-com-vn-actions/';
+          const pageUrl=home+'lich-su-hinh-thanh/';
+          const required=['2001','2002','2003','2005','2007','2011','2012','2013','2014','2015','2016','2017','2018'];
+          const sizes=[{name:'desktop',w:1440,h:900},{name:'mobile',w:390,h:844},{name:'small',w:320,h:720},{name:'tablet',w:900,h:850}];
+          (async()=>{
+            const browser=await chromium.launch({headless:true,channel:'chrome',args:['--no-sandbox']});
+            const results=[];
+            try{
+              let ready=false;
+              for(let attempt=0;attempt<25;attempt++){
+                const p=await browser.newPage();
+                try{
+                  const r=await p.goto(pageUrl+'?history_revision='+attempt,{waitUntil:'domcontentloaded',timeout:30000});
+                  ready=r?.status()===200 && await p.locator('[data-history-revision="tatra-timeline-20261203-v1"]').count()===1;
+                  if(ready){console.log('TATRA_HISTORY_DEPLOY_READY',attempt+1);break}
+                }catch(e){console.log('TATRA_HISTORY_DEPLOY_WAIT',attempt+1,e.message.slice(0,100))}
+                finally{await p.close()}
+                await new Promise(resolve=>setTimeout(resolve,8000));
+              }
+              if(!ready)throw Error('New Tatra history deployment not ready');
+              for(const s of sizes){
+                const ctx=await browser.newContext({viewport:{width:s.w,height:s.h},deviceScaleFactor:1});
+                const p=await ctx.newPage(),errors=[];
+                p.on('pageerror',e=>errors.push(e.message));
+                const r=await p.goto(pageUrl+'?history_qa='+s.name,{waitUntil:'networkidle',timeout:45000});
+                await p.evaluate(()=>document.fonts.ready);
+                const data=await p.evaluate(()=>{
+                  const all=[...document.querySelectorAll('[data-history-year]')];
+                  return {years:all.map(x=>x.dataset.historyYear),periods:document.querySelectorAll('section[id="khoi-dau"],section[id="nghien-cuu-san-xuat"],section[id="phat-trien-san-pham"]').length,overflow:document.documentElement.scrollWidth>innerWidth,
+                    heading:document.querySelector('h1')?.textContent?.trim(),header:!!document.querySelector('header.header'),footer:!!document.querySelector('footer.footer'),
+                    cards:all.map(x=>({width:x.getBoundingClientRect().width,height:x.getBoundingClientRect().height}))};
+                });
+                const failures=[];
+                if(r.status()!==200)failures.push('HTTP '+r.status());
+                if(JSON.stringify(data.years)!==JSON.stringify(required))failures.push('Missing or duplicated year');
+                if(data.periods!==3)failures.push('Missing historical era');
+                if(data.overflow)failures.push('Horizontal overflow');
+                if(!data.heading?.includes('Lịch sử hình thành'))failures.push('Missing heading');
+                if(!data.header||!data.footer)failures.push('Approved common shell absent');
+                if(errors.length)failures.push('Page JS errors '+errors.join(','));
+                const yearsText=await p.locator('[data-history-year="2017"]').innerText();
+                if(!yearsText.includes('GMP-WHO'))failures.push('2017 GMP-WHO milestone missing');
+                if(data.cards.some(c=>c.width<120||c.height<120))failures.push('History card unexpectedly small');
+                await p.screenshot({path:'qa-history/'+s.name+'.png',fullPage:true,timeout:60000});
+                results.push({size:s.name,...data,failures});
+                console.log(failures.length?'FAIL':'PASS',s.name,JSON.stringify(failures));
+                await ctx.close();
+              }
+            }finally{await browser.close()}
+            fs.writeFileSync('qa-history/report.json',JSON.stringify(results,null,2));
+            if(results.length!==sizes.length||results.some(r=>r.failures.length))process.exitCode=1;
+            console.log('HISTORY_QA_SUMMARY',JSON.stringify({passed:results.filter(r=>!r.failures.length).length,total:sizes.length}));
+          })().catch(e=>{console.error(e.stack||e);process.exitCode=1});
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tatra-history-responsive-qa
+          path: qa-history/
+          retention-days: 14
