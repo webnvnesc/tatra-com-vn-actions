@@ -1,5 +1,5 @@
 name: QA Tatra redesigned interior pages
-# Release verification: approved shared shell published at Tatra interior URLs
+# Release verification: mobile drawer visibility fixed in the approved interior shell
 on:
   push:
     branches: [main]
