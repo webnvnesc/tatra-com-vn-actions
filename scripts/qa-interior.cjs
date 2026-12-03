@@ -32,7 +32,7 @@ const routes=[
    const p=await browser.newPage();
    try{
     const res=await p.goto(base+'lich-su-hinh-thanh/?qa_revision='+retry,{waitUntil:'domcontentloaded',timeout:35000});
-    if(res?.status()===200 && await p.locator('[data-interior-revision="tatra-interior-v1"]').count() && await p.locator('body[data-interior-shell="tatra-approved-shell-v2"]').count()){
+    if(res?.status()===200 && await p.locator('[data-interior-revision="tatra-interior-v2"]').count() && await p.locator('body[data-interior-shell="tatra-approved-shell-v2"]').count()){
      deployed=true;console.log('INTERIOR_RELEASE_READY',retry+1);break;
     }
     console.log('INTERIOR_RELEASE_WAIT',retry+1,res?.status());
@@ -77,7 +77,7 @@ const routes=[
      const h=document.querySelector('h1');
      return {
       heading:h?.textContent?.trim()||'',
-      version:!!document.querySelector('[data-interior-revision="tatra-interior-v1"]'),
+      version:!!document.querySelector('[data-interior-revision="tatra-interior-v2"]'),
       overflowX:document.documentElement.scrollWidth>window.innerWidth,
       font:getComputedStyle(document.body).fontFamily,
       images,
