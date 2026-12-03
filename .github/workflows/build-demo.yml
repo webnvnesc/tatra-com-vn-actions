@@ -1,5 +1,5 @@
 name: Build Astro Private on Public Runner
-# Build verification: centered mobile submenu chevron
+# Build verification: centered mobile plus-minus submenu control
 
 on:
   push:
