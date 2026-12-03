@@ -1,4 +1,5 @@
 name: QA Tatra policy render
+# QA corrected policy DOM + computed styles + footer geometry
 on:
   push:
     branches: [main]
@@ -24,12 +25,29 @@ jobs:
           node - <<'NODE'
           const {chromium}=require('playwright-core');
           const fs=require('node:fs');
-          const url='https://webnvnesc.github.io/tatra-com-vn-actions/noi-dung/chinh-sach/?qa_policy='+Date.now();
+          const base='https://webnvnesc.github.io/tatra-com-vn-actions/noi-dung/chinh-sach/';
+          const url=base+'?qa_policy='+Date.now();
           const sizes=[['desktop',1440,900],['tablet',900,900],['mobile',390,844]];
           (async()=>{
             const browser=await chromium.launch({headless:true,channel:'chrome',args:['--no-sandbox']});
             const report=[];
             try{
+              // Wait specifically for the corrected DOM: footer must no longer be nested
+              // inside the policy grid. This distinguishes the new deploy from the bad one.
+              let deployed=false;
+              for(let attempt=0;attempt<24;attempt++){
+                const probe=await browser.newPage();
+                try{
+                  const r=await probe.goto(base+'?deploy_probe='+attempt,{waitUntil:'domcontentloaded',timeout:30000});
+                  const ok=r?.status()===200 && await probe.locator('[data-policy-revision="tatra-policy-modern-v1"]').count()===1
+                    && await probe.locator('.policy-layout .footer').count()===0
+                    && await probe.locator('body > .footer').count()===1;
+                  if(ok){deployed=true;console.log('POLICY_DEPLOY_READY',attempt+1);break}
+                }catch(e){console.log('POLICY_DEPLOY_WAIT',attempt+1,e.message.slice(0,120))}
+                finally{await probe.close()}
+                await new Promise(r=>setTimeout(r,8000));
+              }
+              if(!deployed)throw Error('Corrected policy DOM did not reach GitHub Pages');
               for(const [name,width,height] of sizes){
                 const ctx=await browser.newContext({viewport:{width,height},deviceScaleFactor:1});
                 const p=await ctx.newPage();
@@ -52,7 +70,10 @@ jobs:
                     card:css('.policy-card'),
                     copy:css('.policy-copy'),
                     hero:css('[data-interior-revision]'),
-                    heading:css('.policy-card h2')
+                    heading:css('.policy-card h2'),
+                    footer:css('body > .footer'),
+                    footerInsidePolicy:!!q('.policy-layout .footer'),
+                    footerColumns:css('body > .footer .footer-columns')
                   };
                 });
                 const failures=[];
@@ -62,6 +83,14 @@ jobs:
                 if(!info.card||info.card.borderRadius==='0px')failures.push('Policy card styling missing');
                 if(!info.sidebar||info.sidebar.bg==='rgba(0, 0, 0, 0)')failures.push('Policy sidebar panel styling missing');
                 if(!info.copy||parseFloat(info.copy.lineHeight)<24)failures.push('Policy typography line-height too small');
+                if(info.footerInsidePolicy)failures.push('Footer is incorrectly nested inside policy layout');
+                if(!info.footer)failures.push('Footer missing at body level');
+                else {
+                  if(info.footer.width < width-4)failures.push('Footer width too narrow '+info.footer.width+' for viewport '+width);
+                  if(name==='desktop' && info.footer.height>900)failures.push('Desktop footer implausibly tall '+info.footer.height);
+                  if(name==='tablet' && info.footer.height>1200)failures.push('Tablet footer implausibly tall '+info.footer.height);
+                  if(name==='mobile' && info.footer.height>1800)failures.push('Mobile footer implausibly tall '+info.footer.height);
+                }
                 if(info.bodyWidth>width+2)failures.push('Horizontal overflow '+info.bodyWidth+'>'+width);
                 if(errors.length)failures.push('Page errors '+errors.join(';'));
                 await p.screenshot({path:'qa-policy/'+name+'.png',fullPage:true});
