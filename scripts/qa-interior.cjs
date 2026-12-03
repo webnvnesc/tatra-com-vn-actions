@@ -110,6 +110,15 @@ const routes=[
         }
       }finally{await reference.close()}
     }
+    // On pages with scroll-behavior:smooth, scrollTo(0,0) during the lazy-image
+    // sweep can still be animating when geometry is sampled. Normalize scroll
+    // synchronously and wait for the exact top position before comparing header.
+    await p.evaluate(()=>{
+      document.documentElement.style.scrollBehavior='auto';
+      document.body.style.scrollBehavior='auto';
+      window.scrollTo({top:0,left:0,behavior:'instant'});
+    });
+    await p.waitForFunction(()=>window.scrollY<1,{timeout:3000}).catch(()=>{});
     const currentHeader=await p.evaluate(geometry);
     const expectedHeader=headerGeometry.get(key);
     if(expectedHeader){
