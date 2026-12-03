@@ -1,4 +1,5 @@
 name: QA Tatra mobile footer 360
+# QA visible footer content box at Moto G4 360x640
 on:
   push:
     branches: [main]
@@ -61,8 +62,12 @@ jobs:
             });
             const failures=[];
             if(data.docWidth>362)failures.push('horizontal overflow '+data.docWidth);
-            if(data.cols.x<18)failures.push('footer left padding too small '+data.cols.x);
-            if(data.cols.w>324)failures.push('footer content too wide '+data.cols.w);
+            const firstGroup=data.groups[0];
+            if(!firstGroup)failures.push('footer groups missing');
+            else {
+              if(firstGroup.x<18)failures.push('footer content left padding too small '+firstGroup.x);
+              if(firstGroup.w>324)failures.push('footer content too wide '+firstGroup.w);
+            }
             if(data.groups.some(g=>g.w<250))failures.push('footer group unexpectedly narrow');
             if(!data.support||data.support.w>55||data.support.h>55)failures.push('support button not compact');
             if(!data.back||data.back.w>50||data.back.h>50)failures.push('back button not compact');
