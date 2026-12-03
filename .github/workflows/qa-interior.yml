@@ -1,4 +1,5 @@
 name: QA Tatra redesigned interior pages
+# Release verification: approved shared shell published at Tatra interior URLs
 on:
   push:
     branches: [main]
