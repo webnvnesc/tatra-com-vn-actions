@@ -60,7 +60,14 @@ jobs:
                 if(r.status()!==200)failures.push('HTTP '+r.status());
                 if(JSON.stringify(data.years)!==JSON.stringify(required))failures.push('Missing or duplicated year');
                 if(data.periods!==3)failures.push('Missing historical era');
-                if(data.overflow)failures.push('Horizontal overflow');
+                if(data.overflow){
+                  const offenders=await p.evaluate(()=>[...document.querySelectorAll('body *')].map(el=>{
+                    const r=el.getBoundingClientRect(),s=getComputedStyle(el);
+                    return {tag:el.tagName,cls:String(el.className||'').slice(0,130),text:(el.textContent||'').trim().slice(0,60),left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),position:s.position,overflow:s.overflowX};
+                  }).filter(o=>o.width>0&&(o.right>innerWidth+2||o.left < -2)).sort((a,b)=>b.right-a.right).slice(0,18));
+                  console.log('TATRA_HISTORY_OVERFLOW_DIAGNOSTIC',s.name,JSON.stringify(offenders));
+                  failures.push('Horizontal overflow');
+                }
                 if(!data.heading?.includes('Lịch sử hình thành'))failures.push('Missing heading');
                 if(!data.header||!data.footer)failures.push('Approved common shell absent');
                 if(errors.length)failures.push('Page JS errors '+errors.join(','));
