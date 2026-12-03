@@ -1,5 +1,5 @@
 name: Build Astro Private on Public Runner
-# Build verification: modern policy reading layout and cleaned source HTML
+# Build verification: fix policy tablet layout plus responsive header/footer
 
 on:
   push:
