@@ -32,7 +32,7 @@ const routes=[
    const p=await browser.newPage();
    try{
     const res=await p.goto(base+'lich-su-hinh-thanh/?qa_revision='+retry,{waitUntil:'domcontentloaded',timeout:35000});
-    if(res?.status()===200 && await p.locator('[data-interior-revision="tatra-interior-v1"]').count() && await p.locator('body[data-interior-shell="tatra-approved-shell-v1"]').count()){
+    if(res?.status()===200 && await p.locator('[data-interior-revision="tatra-interior-v1"]').count() && await p.locator('body[data-interior-shell="tatra-approved-shell-v2"]').count()){
      deployed=true;console.log('INTERIOR_RELEASE_READY',retry+1);break;
     }
     console.log('INTERIOR_RELEASE_WAIT',retry+1,res?.status());
@@ -78,11 +78,16 @@ const routes=[
       images,
       policyNav:document.querySelectorAll('nav[aria-label="Các chính sách"] a').length,
       productCards:document.querySelectorAll('a[href*="/san-pham/"]').length,
-      shell:!!document.querySelector('body[data-interior-shell="tatra-approved-shell-v1"]'),
+      shell:!!document.querySelector('body[data-interior-shell="tatra-approved-shell-v2"]'),
       approvedHeader:!!document.querySelector('.header[data-sticky-header]'),
       approvedFooter:!!document.querySelector('.footer'),
       serviceToggle:!!document.querySelector('[data-service-toggle]'),
       oldHeader:!!document.querySelector('.site-header'),
+      oldGlobalCss:[...document.styleSheets].some(s=>[...((s.href||'').matchAll(/global\.css/g))].length>0),
+      logoBox:(()=>{const b=document.querySelector('.header .brand img')?.getBoundingClientRect();return b?{width:Math.round(b.width),height:Math.round(b.height)}:null})(),
+      headerBox:(()=>{const b=document.querySelector('.header')?.getBoundingClientRect();return b?{width:Math.round(b.width),height:Math.round(b.height)}:null})(),
+      topBar:!!document.querySelector('.topbar'),
+      exposedDemoText:/(Đối chiếu nội dung gốc|Xem nội dung gốc|bản demo|NỘI DUNG LƯU TRỮ|Bản thiết kế tham chiếu)/i.test(document.body.innerText),
       cssFont:getComputedStyle(document.querySelector('h1')).fontFamily
      };
     });
@@ -91,12 +96,16 @@ const routes=[
     if(!info.shell)failures.push('Approved shared shell missing');
     if(!info.approvedHeader||!info.approvedFooter||!info.serviceToggle)failures.push('Approved header, footer, or support widget missing');
     if(info.oldHeader)failures.push('Legacy Astro header still present');
+    if(!info.topBar)failures.push('Approved topbar absent');
+    if(info.oldGlobalCss)failures.push('Legacy global.css was loaded');
+    if(info.exposedDemoText)failures.push('Internal demo/source copy visible');
+    if(!info.logoBox||info.logoBox.width<80)failures.push('Invalid logo dimensions');
     if(info.overflowX)failures.push('Horizontal overflow');
     if(!info.font.toLowerCase().includes('quicksand'))failures.push('Quicksand missing');
     if(info.images.length)failures.push('Article images unavailable: '+info.images.join(','));
     if(errors.length)failures.push('JavaScript errors: '+errors.join(';'));
     if(/^(privacy|shipping|returns|terms|purchase-guide|payment-guide)/.test(c.name)&&info.policyNav!==6)failures.push('Policy navigation incomplete');
-    if(c.name==='purchase-guide'&&await p.locator('text=NỘI DUNG LƯU TRỮ').count()===0)failures.push('Purchase archive notice missing');
+
     if(c.name==='contact'&&await p.locator('a[href="tel:02462815896"]').count()===0)failures.push('Phone action missing');
     if(c.name==='pharmaceuticals'){
       const products=await p.locator('main a[href*="/san-pham/"]').count();
