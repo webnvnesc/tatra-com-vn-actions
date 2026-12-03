@@ -112,7 +112,13 @@ const routes=[
      const mobile=p.locator('[data-mobile-toggle]');
      await mobile.click({timeout:6000});
      if(await mobile.getAttribute('aria-expanded')!=='true')failures.push('Approved mobile menu did not open');
-     if(!(await p.locator('[data-mobile-nav]').isVisible())){
+     // CSS opens the portal with a 400ms visibility/translate transition.
+     // Wait for that transition rather than checking computed visibility on the
+     // same animation frame as the user click.
+     let drawerVisible=true;
+     try{await p.locator('[data-mobile-nav]').waitFor({state:'visible',timeout:2500})}
+     catch{drawerVisible=false}
+     if(!drawerVisible){
        const debug=await p.evaluate(()=>{
          const e=document.querySelector('[data-mobile-nav]');
          const b=document.querySelector('body');
@@ -129,7 +135,9 @@ const routes=[
        failures.push('Approved mobile drawer hidden');
      }
      const close=p.locator('[data-mobile-close]');
-     if(!await close.isVisible())failures.push('Mobile drawer close button not visible');
+     let closeVisible=false;
+     try{await close.waitFor({state:'visible',timeout:2500});closeVisible=true}catch{}
+     if(!closeVisible)failures.push('Mobile drawer close button not visible');
      else await close.click({timeout:6000});
      if(await mobile.getAttribute('aria-expanded')!=='false')failures.push('Mobile drawer did not close');
     }
