@@ -1,4 +1,5 @@
 name: QA Tatra interactive mockup
+# Release verification: contact-only support and approved homepage, no simulated FAQ
 on:
   push:
     branches: [main]
