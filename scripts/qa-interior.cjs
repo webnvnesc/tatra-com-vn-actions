@@ -113,7 +113,10 @@ const routes=[
      await mobile.click({timeout:6000});
      if(await mobile.getAttribute('aria-expanded')!=='true')failures.push('Approved mobile menu did not open');
      if(!(await p.locator('[data-mobile-nav]').isVisible()))failures.push('Approved mobile drawer hidden');
-     await mobile.click({timeout:6000});
+     const close=p.locator('[data-mobile-close]');
+     if(!await close.isVisible())failures.push('Mobile drawer close button not visible');
+     else await close.click({timeout:6000});
+     if(await mobile.getAttribute('aria-expanded')!=='false')failures.push('Mobile drawer did not close');
     }
     await p.screenshot({path:path.join(output,c.name+'.jpg'),type:'jpeg',quality:70,fullPage:true,timeout:60000});
     results.push({name:c.name,status:response?.status(),...info,failures});
