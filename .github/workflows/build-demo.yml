@@ -1,5 +1,5 @@
 name: Build Astro Private on Public Runner
-# Build verification: strip HTML tags from product-category hero descriptions
+# Build verification: centered mobile submenu chevron
 
 on:
   push:
