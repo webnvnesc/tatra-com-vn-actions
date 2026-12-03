@@ -1,5 +1,5 @@
 name: Build Astro Private on Public Runner
-# Build verification: fix policy tablet layout plus responsive header/footer
+# Build verification: fix nested-main policy DOM so footer remains outside policy grid
 
 on:
   push:
