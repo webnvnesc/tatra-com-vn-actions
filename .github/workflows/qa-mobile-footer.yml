@@ -1,0 +1,83 @@
+name: QA Tatra mobile footer 360
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/qa-mobile-footer.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  footer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.57.0
+      - name: Verify 360px footer geometry and readability
+        shell: bash
+        run: |
+          mkdir -p qa-footer
+          node - <<'NODE'
+          const {chromium}=require('playwright-core');
+          const fs=require('node:fs');
+          const base='https://webnvnesc.github.io/tatra-com-vn-actions/gioi-thieu/';
+          (async()=>{
+            const browser=await chromium.launch({headless:true,channel:'chrome',args:['--no-sandbox']});
+            const ctx=await browser.newContext({viewport:{width:360,height:640},deviceScaleFactor:2});
+            const p=await ctx.newPage();
+            const errors=[]; p.on('pageerror',e=>errors.push(e.message));
+            let ready=false;
+            for(let i=0;i<24;i++){
+              const r=await p.goto(base+'?footer_qa='+i,{waitUntil:'networkidle',timeout:45000});
+              if(r?.status()===200){
+                const marker=await p.evaluate(()=>{
+                  const footer=document.querySelector('.footer .footer-columns');
+                  if(!footer)return null;
+                  const s=getComputedStyle(footer);
+                  return {paddingLeft:s.paddingLeft,paddingRight:s.paddingRight,paddingBottom:s.paddingBottom};
+                });
+                if(marker&&parseFloat(marker.paddingLeft)>=20&&parseFloat(marker.paddingRight)>=20&&parseFloat(marker.paddingBottom)>=100){ready=true;break}
+              }
+              await new Promise(r=>setTimeout(r,8000));
+            }
+            if(!ready)throw new Error('New footer deployment did not reach Pages');
+            await p.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
+            await p.waitForTimeout(300);
+            const data=await p.evaluate(()=>{
+              const q=s=>document.querySelector(s);
+              const r=e=>{const b=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:Math.round(b.x),y:Math.round(b.y),w:Math.round(b.width),h:Math.round(b.height),padding:s.padding,display:s.display,font:s.fontSize,line:s.lineHeight}};
+              const footer=q('.footer'),cols=q('.footer .footer-columns'),groups=[...document.querySelectorAll('.footer .footer-columns>div')],support=q('.service-trigger'),back=q('.back-top');
+              return {
+                viewport:innerWidth,docWidth:document.documentElement.scrollWidth,
+                footer:r(footer),cols:r(cols),groups:groups.map(r),
+                support:support?r(support):null,back:back?r(back):null,
+                firstText:groups[1]?.textContent?.trim().slice(0,90)||'',
+                linkGrid:getComputedStyle(q('.footer ul')).gridTemplateColumns
+              };
+            });
+            const failures=[];
+            if(data.docWidth>362)failures.push('horizontal overflow '+data.docWidth);
+            if(data.cols.x<18)failures.push('footer left padding too small '+data.cols.x);
+            if(data.cols.w>324)failures.push('footer content too wide '+data.cols.w);
+            if(data.groups.some(g=>g.w<250))failures.push('footer group unexpectedly narrow');
+            if(!data.support||data.support.w>55||data.support.h>55)failures.push('support button not compact');
+            if(!data.back||data.back.w>50||data.back.h>50)failures.push('back button not compact');
+            if(errors.length)failures.push('page errors '+errors.join(';'));
+            await p.screenshot({path:'qa-footer/moto-g4-360x640.png',fullPage:true});
+            fs.writeFileSync('qa-footer/report.json',JSON.stringify({data,failures},null,2));
+            console.log(failures.length?'FAIL':'PASS','MOTO_G4_360',JSON.stringify({data,failures}));
+            console.log('FOOTER_QA_SUMMARY',JSON.stringify({passed:failures.length?0:1,total:1}));
+            await browser.close();
+            if(failures.length)process.exitCode=1;
+          })().catch(e=>{console.error(e.stack||e);process.exitCode=1});
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tatra-mobile-footer-360
+          path: qa-footer/
+          retention-days: 14
