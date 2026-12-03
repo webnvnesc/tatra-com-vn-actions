@@ -1,5 +1,5 @@
 name: Build Astro Private on Public Runner
-# CI verification: approved Tatra mobile drawer correctly displayed on every interior page
+# CI verification: enforce mobile drawer visibility from its actual open class on interiors
 
 on:
   push:
