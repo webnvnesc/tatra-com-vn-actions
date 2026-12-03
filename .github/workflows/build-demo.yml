@@ -1,5 +1,5 @@
 name: Build Astro Private on Public Runner
-# Build verification: original 2001-2018 history timeline and narrow mobile header
+# Build verification: modern animated history banner with Tatra image and no eyebrow label
 
 on:
   push:
