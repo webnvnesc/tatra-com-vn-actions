@@ -1,0 +1,84 @@
+name: QA Tatra policy render
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/qa-policy-render.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.57.0
+      - name: Verify live CSS and computed policy layout
+        shell: bash
+        run: |
+          mkdir -p qa-policy
+          node - <<'NODE'
+          const {chromium}=require('playwright-core');
+          const fs=require('node:fs');
+          const url='https://webnvnesc.github.io/tatra-com-vn-actions/noi-dung/chinh-sach/?qa_policy='+Date.now();
+          const sizes=[['desktop',1440,900],['tablet',900,900],['mobile',390,844]];
+          (async()=>{
+            const browser=await chromium.launch({headless:true,channel:'chrome',args:['--no-sandbox']});
+            const report=[];
+            try{
+              for(const [name,width,height] of sizes){
+                const ctx=await browser.newContext({viewport:{width,height},deviceScaleFactor:1});
+                const p=await ctx.newPage();
+                const cssResponses=[];
+                p.on('response',r=>{if(r.request().resourceType()==='stylesheet')cssResponses.push({url:r.url(),status:r.status(),ct:r.headers()['content-type']||''})});
+                const errors=[]; p.on('pageerror',e=>errors.push(e.message));
+                const res=await p.goto(url+'&size='+name,{waitUntil:'networkidle',timeout:45000});
+                await p.evaluate(()=>document.fonts.ready);
+                const info=await p.evaluate(()=>{
+                  const q=s=>document.querySelector(s);
+                  const css=s=>{const e=q(s); if(!e)return null; const c=getComputedStyle(e),r=e.getBoundingClientRect(); return {display:c.display,bg:c.backgroundColor,color:c.color,padding:c.padding,borderRadius:c.borderRadius,width:Math.round(r.width),height:Math.round(r.height),fontSize:c.fontSize,lineHeight:c.lineHeight,grid:c.gridTemplateColumns}};
+                  return {
+                    bodyWidth:document.documentElement.scrollWidth,
+                    viewport:innerWidth,
+                    stylesheets:[...document.styleSheets].map(s=>s.href||'inline'),
+                    section:css('[data-policy-revision]'),
+                    layout:css('.policy-layout'),
+                    sidebar:css('.policy-sidebar'),
+                    nav:css('.policy-sidebar nav'),
+                    card:css('.policy-card'),
+                    copy:css('.policy-copy'),
+                    hero:css('[data-interior-revision]'),
+                    heading:css('.policy-card h2')
+                  };
+                });
+                const failures=[];
+                if(res?.status()!==200)failures.push('HTTP '+res?.status());
+                if(cssResponses.some(x=>x.status!==200))failures.push('Stylesheet HTTP failure '+JSON.stringify(cssResponses));
+                if(!info.section||info.section.bg==='rgba(0, 0, 0, 0)'||info.section.bg==='transparent')failures.push('Policy section background missing');
+                if(!info.card||info.card.borderRadius==='0px')failures.push('Policy card styling missing');
+                if(!info.sidebar||info.sidebar.bg==='rgba(0, 0, 0, 0)')failures.push('Policy sidebar panel styling missing');
+                if(!info.copy||parseFloat(info.copy.lineHeight)<24)failures.push('Policy typography line-height too small');
+                if(info.bodyWidth>width+2)failures.push('Horizontal overflow '+info.bodyWidth+'>'+width);
+                if(errors.length)failures.push('Page errors '+errors.join(';'));
+                await p.screenshot({path:'qa-policy/'+name+'.png',fullPage:true});
+                report.push({name,width,cssResponses,info,failures});
+                console.log(failures.length?'FAIL':'PASS',name,JSON.stringify({cssResponses,info,failures}));
+                await ctx.close();
+              }
+            }finally{await browser.close()}
+            fs.writeFileSync('qa-policy/report.json',JSON.stringify(report,null,2));
+            const failed=report.filter(x=>x.failures.length);
+            console.log('POLICY_RENDER_QA',JSON.stringify({passed:report.length-failed.length,total:report.length,failed:failed.map(x=>x.name)}));
+            if(failed.length)process.exitCode=1;
+          })().catch(e=>{console.error(e.stack||e);process.exitCode=1});
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tatra-policy-render-qa
+          path: qa-policy/
+          retention-days: 14
