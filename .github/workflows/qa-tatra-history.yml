@@ -1,4 +1,5 @@
 name: QA Tatra historical timeline
+# QA after build 47030466362 (narrow mobile header correction)
 on:
   push:
     branches: [main]
