@@ -32,7 +32,7 @@ const routes=[
    const p=await browser.newPage();
    try{
     const res=await p.goto(base+'lich-su-hinh-thanh/?qa_revision='+retry,{waitUntil:'domcontentloaded',timeout:35000});
-    if(res?.status()===200 && await p.locator('[data-interior-revision="tatra-interior-v1"]').count()){
+    if(res?.status()===200 && await p.locator('[data-interior-revision="tatra-interior-v1"]').count() && await p.locator('body[data-interior-shell="tatra-approved-shell-v1"]').count()){
      deployed=true;console.log('INTERIOR_RELEASE_READY',retry+1);break;
     }
     console.log('INTERIOR_RELEASE_WAIT',retry+1,res?.status());
@@ -77,11 +77,20 @@ const routes=[
       font:getComputedStyle(document.body).fontFamily,
       images,
       policyNav:document.querySelectorAll('nav[aria-label="Các chính sách"] a').length,
-      productCards:document.querySelectorAll('a[href*="/san-pham/"]').length
+      productCards:document.querySelectorAll('a[href*="/san-pham/"]').length,
+      shell:!!document.querySelector('body[data-interior-shell="tatra-approved-shell-v1"]'),
+      approvedHeader:!!document.querySelector('.header[data-sticky-header]'),
+      approvedFooter:!!document.querySelector('.footer'),
+      serviceToggle:!!document.querySelector('[data-service-toggle]'),
+      oldHeader:!!document.querySelector('.site-header'),
+      cssFont:getComputedStyle(document.querySelector('h1')).fontFamily
      };
     });
     if(!info.heading)failures.push('Missing page h1');
     if(!info.version)failures.push('Interior design revision missing');
+    if(!info.shell)failures.push('Approved shared shell missing');
+    if(!info.approvedHeader||!info.approvedFooter||!info.serviceToggle)failures.push('Approved header, footer, or support widget missing');
+    if(info.oldHeader)failures.push('Legacy Astro header still present');
     if(info.overflowX)failures.push('Horizontal overflow');
     if(!info.font.toLowerCase().includes('quicksand'))failures.push('Quicksand missing');
     if(info.images.length)failures.push('Article images unavailable: '+info.images.join(','));
@@ -89,10 +98,21 @@ const routes=[
     if(/^(privacy|shipping|returns|terms|purchase-guide|payment-guide)/.test(c.name)&&info.policyNav!==6)failures.push('Policy navigation incomplete');
     if(c.name==='purchase-guide'&&await p.locator('text=NỘI DUNG LƯU TRỮ').count()===0)failures.push('Purchase archive notice missing');
     if(c.name==='contact'&&await p.locator('a[href="tel:02462815896"]').count()===0)failures.push('Phone action missing');
+    if(c.name==='pharmaceuticals'){
+      const products=await p.locator('main a[href*="/san-pham/"]').count();
+      if(products===0)failures.push('Product category has no product links');
+    }
+    if(c.name==='history' || c.name==='activities'){
+      const support=p.locator('[data-service-toggle]');
+      await support.click({timeout:6000});
+      if(await support.getAttribute('aria-expanded')!=='true')failures.push('Support bubble did not open');
+      await p.locator('[data-service-close]').click({timeout:6000});
+    }
     if(c.width<800){
-     const mobile=p.locator('[data-menu-toggle]');
+     const mobile=p.locator('[data-mobile-toggle]');
      await mobile.click({timeout:6000});
-     if(await mobile.getAttribute('aria-expanded')!=='true')failures.push('Mobile menu did not open');
+     if(await mobile.getAttribute('aria-expanded')!=='true')failures.push('Approved mobile menu did not open');
+     if(!(await p.locator('[data-mobile-nav]').isVisible()))failures.push('Approved mobile drawer hidden');
      await mobile.click({timeout:6000});
     }
     await p.screenshot({path:path.join(output,c.name+'.jpg'),type:'jpeg',quality:70,fullPage:true,timeout:60000});
