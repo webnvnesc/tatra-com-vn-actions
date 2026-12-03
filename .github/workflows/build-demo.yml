@@ -1,5 +1,5 @@
 name: Build Astro Private on Public Runner
-# Build verification: deploy modern animated Tatra interior banner v2
+# Build verification: modern policy reading layout and cleaned source HTML
 
 on:
   push:
