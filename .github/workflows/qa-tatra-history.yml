@@ -37,7 +37,7 @@ jobs:
                 const p=await browser.newPage();
                 try{
                   const r=await p.goto(pageUrl+'?history_revision='+attempt,{waitUntil:'domcontentloaded',timeout:30000});
-                  ready=r?.status()===200 && await p.locator('[data-history-revision="tatra-timeline-20261203-v1"]').count()===1;
+                  ready=r?.status()===200 && await p.locator('[data-history-revision="tatra-timeline-20261203-v1"]').count()===1 && (await p.locator('style').allTextContents()).some(text=>text.includes('Mobile drawer viewport clipping v2'));
                   if(ready){console.log('TATRA_HISTORY_DEPLOY_READY',attempt+1);break}
                 }catch(e){console.log('TATRA_HISTORY_DEPLOY_WAIT',attempt+1,e.message.slice(0,100))}
                 finally{await p.close()}
