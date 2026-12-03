@@ -163,12 +163,7 @@ const scenarios=[
      if(await support.getAttribute('aria-expanded')!=='true')failures.push('Service bubble did not open');
      const panel=page.locator('[data-service-panel]');
      if(!await panel.isVisible())failures.push('Service chat panel invisible');
-     await page.locator('[data-chat-prompt]').first().click();
-     if(await page.locator('.service-message-user').count()<1)failures.push('FAQ chat did not record question');
-     if(await page.locator('.service-message-agent').count()<2)failures.push('FAQ chat did not answer');
-     await page.locator('[data-chat-input]').fill('Địa chỉ công ty');
-     await page.locator('[data-chat-form] button[type="submit"]').click();
-     if(await page.locator('.service-message-user').count()<2)failures.push('Chat input send failed');
+     if(await page.locator('[data-chat-form],[data-chat-prompt]').count())failures.push('Unconfigured chat/FAQ still exposed');
      await page.locator('[data-service-close]').click();
      if(await support.getAttribute('aria-expanded')!=='false')failures.push('Service bubble did not close');
    }
