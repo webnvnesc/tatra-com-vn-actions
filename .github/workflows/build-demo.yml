@@ -1,5 +1,5 @@
 name: Build Astro Private on Public Runner
-# CI verification: Tatra interior pages and Tailwind v4 source
+# CI verification: approved Tatra homepage at Pages root, preserving interior pages
 
 on:
   push:
