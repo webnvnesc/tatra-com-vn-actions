@@ -1,5 +1,5 @@
 name: Build Astro Private on Public Runner
-# Build verification: submenu hover without left stripe and current-page active persistence
+# Build verification: 360px footer padding, readable groups, compact support controls
 
 on:
   push:
