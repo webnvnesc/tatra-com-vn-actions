@@ -51,6 +51,11 @@ const routes=[
    {name:'history-wide',route:'lich-su-hinh-thanh/',width:1920,height:1080},
    {name:'news-tablet',route:'chuyen-muc/suc-khoe-doi-song/',width:900,height:850}
   ];
+  const headerGeometry=new Map();
+  const geometry=()=>[...document.querySelectorAll('.topbar,.header,.header .header-body,.header .brand img,.header .nav,.header .header-mobile')].map(el=>{
+    const r=el.getBoundingClientRect(),s=getComputedStyle(el);
+    return {key:el.className||el.tagName,x:Math.round(r.left),y:Math.round(r.top),width:Math.round(r.width),height:Math.round(r.height),display:s.display};
+  });
   for(const c of cases){
    const ctx=await browser.newContext({viewport:{width:c.width,height:c.height},deviceScaleFactor:1,locale:'vi-VN',hasTouch:c.width<800,isMobile:c.width<800});
    const p=await ctx.newPage(),errors=[];
@@ -91,6 +96,33 @@ const routes=[
       cssFont:getComputedStyle(document.querySelector('h1')).fontFamily
      };
     });
+    // Compare actual geometry with the approved homepage, not merely the
+    // existence of a header. This catches logo centering/spacing regressions.
+    const key=c.width+'x'+c.height;
+    if(!headerGeometry.has(key)){
+      const reference=await ctx.newPage();
+      try{
+        const response=await reference.goto(base+'?geometry='+key,{waitUntil:'domcontentloaded',timeout:30000});
+        if(response?.status()!==200)failures.push('Cannot load approved homepage for header comparison');
+        else {
+          await reference.evaluate(()=>document.fonts.ready);
+          headerGeometry.set(key,await reference.evaluate(geometry));
+        }
+      }finally{await reference.close()}
+    }
+    const currentHeader=await p.evaluate(geometry);
+    const expectedHeader=headerGeometry.get(key);
+    if(expectedHeader){
+      for(let i=0;i<expectedHeader.length;i++){
+        const reference=expectedHeader[i],actual=currentHeader[i];
+        if(!actual||reference.key!==actual.key){
+          failures.push('Header structure differs from approved homepage: '+reference.key);break
+        }
+        if(['x','y','width','height'].some(field=>Math.abs(actual[field]-reference[field])>3)){
+          failures.push('Header geometry differs from approved homepage: '+reference.key+' expected '+JSON.stringify(reference)+' actual '+JSON.stringify(actual));
+        }
+      }
+    }
     if(!info.heading)failures.push('Missing page h1');
     if(!info.version)failures.push('Interior design revision missing');
     if(!info.shell)failures.push('Approved shared shell missing');
