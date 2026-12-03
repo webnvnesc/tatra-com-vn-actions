@@ -112,7 +112,22 @@ const routes=[
      const mobile=p.locator('[data-mobile-toggle]');
      await mobile.click({timeout:6000});
      if(await mobile.getAttribute('aria-expanded')!=='true')failures.push('Approved mobile menu did not open');
-     if(!(await p.locator('[data-mobile-nav]').isVisible()))failures.push('Approved mobile drawer hidden');
+     if(!(await p.locator('[data-mobile-nav]').isVisible())){
+       const debug=await p.evaluate(()=>{
+         const e=document.querySelector('[data-mobile-nav]');
+         const b=document.querySelector('body');
+         if(!e)return {missing:true};
+         const cs=getComputedStyle(e),r=e.getBoundingClientRect();
+         return {tag:e.tagName,parent:e.parentElement?.tagName,classes:e.className,
+           attrs:{style:e.getAttribute('style'),inert:e.hasAttribute('inert'),aria:e.getAttribute('aria-hidden')},
+           bodyAttrs:[...b.attributes].map(a=>[a.name,a.value]),
+           display:cs.display,visibility:cs.visibility,opacity:cs.opacity,transform:cs.transform,
+           width:r.width,height:r.height,right:r.right,left:r.left,computedZ:cs.zIndex,
+           docWidth:window.innerWidth,closeStyle:getComputedStyle(document.querySelector('[data-mobile-close]')).display};
+       });
+       console.log('DRAWER_DIAGNOSTIC',c.name,JSON.stringify(debug));
+       failures.push('Approved mobile drawer hidden');
+     }
      const close=p.locator('[data-mobile-close]');
      if(!await close.isVisible())failures.push('Mobile drawer close button not visible');
      else await close.click({timeout:6000});
