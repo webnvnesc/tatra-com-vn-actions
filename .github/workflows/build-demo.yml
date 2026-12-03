@@ -1,5 +1,5 @@
 name: Build Astro Private on Public Runner
-# Build verification: 13 original Tatra history milestones and responsive timeline layout
+# Build verification: 13 original Tatra milestones and 320px mobile drawer clipping
 
 on:
   push:
