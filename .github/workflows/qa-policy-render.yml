@@ -1,5 +1,5 @@
 name: QA Tatra policy render
-# QA corrected policy DOM + computed styles + footer geometry
+# QA policy active contrast + sticky sidebar geometry + footer DOM
 on:
   push:
     branches: [main]
@@ -27,7 +27,7 @@ jobs:
           const fs=require('node:fs');
           const base='https://webnvnesc.github.io/tatra-com-vn-actions/noi-dung/chinh-sach/';
           const url=base+'?qa_policy='+Date.now();
-          const sizes=[['desktop',1440,900],['tablet',900,900],['mobile',390,844]];
+          const sizes=[['desktop',1440,900],['laptop',1180,820],['tablet',900,900],['mobile',390,844]];
           (async()=>{
             const browser=await chromium.launch({headless:true,channel:'chrome',args:['--no-sandbox']});
             const report=[];
@@ -73,7 +73,10 @@ jobs:
                     heading:css('.policy-card h2'),
                     footer:css('body > .footer'),
                     footerInsidePolicy:!!q('.policy-layout .footer'),
-                    footerColumns:css('body > .footer .footer-columns')
+                    footerColumns:css('body > .footer .footer-columns'),
+                    activePolicy:css('.policy-sidebar nav a[aria-current="page"]'),
+                    sidebarPosition:getComputedStyle(q('.policy-sidebar')).position,
+                    sidebarTop:getComputedStyle(q('.policy-sidebar')).top
                   };
                 });
                 const failures=[];
@@ -92,6 +95,23 @@ jobs:
                   if(name==='mobile' && info.footer.height>1800)failures.push('Mobile footer implausibly tall '+info.footer.height);
                 }
                 if(info.bodyWidth>width+2)failures.push('Horizontal overflow '+info.bodyWidth+'>'+width);
+                if(info.activePolicy){
+                  if(info.activePolicy.color!=='rgb(255, 255, 255)')failures.push('Active policy text not white: '+info.activePolicy.color);
+                  if(info.activePolicy.bg==='rgba(0, 0, 0, 0)'||info.activePolicy.bg==='transparent')failures.push('Active policy background missing');
+                } else failures.push('Active policy item missing');
+                if(width>=1024){
+                  if(info.sidebarPosition!=='sticky')failures.push('Sidebar is not sticky at desktop width: '+info.sidebarPosition);
+                  const before=await p.locator('.policy-sidebar').boundingBox();
+                  await p.evaluate(()=>window.scrollTo(0,1400));
+                  await p.waitForTimeout(250);
+                  const after=await p.locator('.policy-sidebar').boundingBox();
+                  if(!before||!after)failures.push('Sidebar geometry unavailable');
+                  else {
+                    console.log('POLICY_STICKY_GEOMETRY',name,JSON.stringify({beforeY:before.y,afterY:after.y,top:info.sidebarTop}));
+                    if(after.y<90||after.y>150)failures.push('Sidebar did not stick near configured top after scroll: '+after.y);
+                  }
+                  await p.evaluate(()=>window.scrollTo(0,0));
+                }
                 if(errors.length)failures.push('Page errors '+errors.join(';'));
                 await p.screenshot({path:'qa-policy/'+name+'.png',fullPage:true});
                 report.push({name,width,cssResponses,info,failures});
