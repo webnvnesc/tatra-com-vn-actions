@@ -1,5 +1,5 @@
 name: Build Astro Private on Public Runner
-# Build verification: all four Tatra submenu headings removed, compact flyouts
+# Build verification: 13 original Tatra history milestones and responsive timeline layout
 
 on:
   push:
@@ -105,6 +105,10 @@ jobs:
           fi
           test "$(grep -o 'class="nav-sub" data-nav-sub' dist/index.html | wc -l)" -eq 4
           node scripts/apply-approved-shell.mjs
+          grep -q 'data-history-revision="tatra-timeline-20261203-v1"' dist/lich-su-hinh-thanh/index.html
+          for year in 2001 2002 2003 2005 2007 2011 2012 2013 2014 2015 2016 2017 2018; do
+            grep -q "data-history-year=\"$year\"" dist/lich-su-hinh-thanh/index.html || { echo "::error::Missing history year $year"; exit 1; }
+          done
           grep -q 'data-interior-shell="tatra-approved-shell-v2"' dist/lich-su-hinh-thanh/index.html
           grep -q 'data-interior-shell="tatra-approved-shell-v2"' dist/danh-muc/duoc-pham/index.html
           grep -q 'data-interior-shell="tatra-approved-shell-v2"' dist/chuyen-muc/hoat-dong-khac/index.html
