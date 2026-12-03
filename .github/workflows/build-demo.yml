@@ -1,5 +1,5 @@
 name: Build Astro Private on Public Runner
-# CI verification: enforce mobile drawer visibility from its actual open class on interiors
+# CI verification: approved identical header + clean Tailwind subpages; no demo labels
 
 on:
   push:
@@ -100,16 +100,20 @@ jobs:
           # Root homepage must be the approved visual mockup, not legacy src/pages/index.astro.
           node scripts/promote-approved-home.mjs
           node scripts/apply-approved-shell.mjs
-          grep -q 'data-interior-shell="tatra-approved-shell-v1"' dist/lich-su-hinh-thanh/index.html
-          grep -q 'data-interior-shell="tatra-approved-shell-v1"' dist/danh-muc/duoc-pham/index.html
-          grep -q 'data-interior-shell="tatra-approved-shell-v1"' dist/chuyen-muc/hoat-dong-khac/index.html
-          grep -q 'data-interior-shell="tatra-approved-shell-v1"' dist/lien-he/index.html
+          grep -q 'data-interior-shell="tatra-approved-shell-v2"' dist/lich-su-hinh-thanh/index.html
+          grep -q 'data-interior-shell="tatra-approved-shell-v2"' dist/danh-muc/duoc-pham/index.html
+          grep -q 'data-interior-shell="tatra-approved-shell-v2"' dist/chuyen-muc/hoat-dong-khac/index.html
+          grep -q 'data-interior-shell="tatra-approved-shell-v2"' dist/lien-he/index.html
           grep -q 'data-published-home="approved-tatra-home-v1"' dist/index.html
           grep -q 'data-mockup-revision="tatra-20261203-menu-v4"' dist/index.html
           grep -q 'data-service-toggle' dist/index.html
           grep -q 'data-sticky-header' dist/index.html
           node scripts/audit-demo.mjs
           node scripts/audit-interior.mjs
+          if grep -R -iE 'Đối chiếu nội dung gốc|Xem nội dung gốc|Hỏi đáp bản demo|NỘI DUNG LƯU TRỮ|Bản thiết kế tham chiếu' dist --include='*.html'; then
+            echo '::error::Internal source/demo copy reached published HTML'
+            exit 1
+          fi
           echo 'Tatra improved CTA footer Facebook support widget high-resolution article images and glass header'
           # Publish static mockup with real Tatra media alongside the existing site.
           if grep -R -E 'SOURCE_REPO_PAT|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}' dist --include='*.html' --include='*.js'; then
