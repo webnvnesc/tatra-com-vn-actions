@@ -1,6 +1,6 @@
 'use strict';
 const {chromium}=require('playwright-core'),fs=require('node:fs'),path=require('node:path');
-const base='https://webnvnesc.github.io/tatra-com-vn-actions/design-preview/tatra-home-real.html';
+const base='https://webnvnesc.github.io/tatra-com-vn-actions/';
 const output=path.resolve('qa-mockup');
 // Verify final Tatra photo-backed mission panel after dependency-corrected public build.
 fs.mkdirSync(output,{recursive:true});
@@ -25,7 +25,7 @@ const scenarios=[
   try{
    const response=await probe.goto(base+'?revision_check='+expectedRevision+'&attempt='+attempt,{waitUntil:'domcontentloaded',timeout:25000});
    const observed=await probe.locator('body').getAttribute('data-mockup-revision');
-   if(response?.status()===200&&observed===expectedRevision){revisionReady=true;console.log('DEPLOY_REVISION_READY',expectedRevision,'attempt',attempt+1);break}
+   if(response?.status()===200&&observed===expectedRevision&&await probe.locator('body').getAttribute('data-published-home')==='approved-tatra-home-v1'){revisionReady=true;console.log('DEPLOY_REVISION_READY',expectedRevision,'attempt',attempt+1);break}
    console.log('DEPLOY_REVISION_PENDING',JSON.stringify({attempt:attempt+1,status:response?.status(),observed}));
   }catch(error){console.log('DEPLOY_REVISION_RETRY',attempt+1,error.message.slice(0,160))}
   finally{await probe.close()}
