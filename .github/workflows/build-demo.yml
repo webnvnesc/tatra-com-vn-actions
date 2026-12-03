@@ -1,5 +1,5 @@
 name: Build Astro Private on Public Runner
-# CI verification: final Tatra company history, approved shared header, and clean content
+# Build verification: all four Tatra submenu headings removed, compact flyouts
 
 on:
   push:
@@ -99,6 +99,11 @@ jobs:
           test -s dist/design-preview/assets/manifest.json
           # Root homepage must be the approved visual mockup, not legacy src/pages/index.astro.
           node scripts/promote-approved-home.mjs
+          if grep -q 'nav-sub-heading' dist/index.html; then
+            echo '::error::Redundant dropdown headings remain'
+            exit 1
+          fi
+          test "$(grep -o 'class="nav-sub" data-nav-sub' dist/index.html | wc -l)" -eq 4
           node scripts/apply-approved-shell.mjs
           grep -q 'data-interior-shell="tatra-approved-shell-v2"' dist/lich-su-hinh-thanh/index.html
           grep -q 'data-interior-shell="tatra-approved-shell-v2"' dist/danh-muc/duoc-pham/index.html
