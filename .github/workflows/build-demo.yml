@@ -99,6 +99,11 @@ jobs:
           test -s dist/design-preview/assets/manifest.json
           # Root homepage must be the approved visual mockup, not legacy src/pages/index.astro.
           node scripts/promote-approved-home.mjs
+          node scripts/apply-approved-shell.mjs
+          grep -q 'data-interior-shell="tatra-approved-shell-v1"' dist/lich-su-hinh-thanh/index.html
+          grep -q 'data-interior-shell="tatra-approved-shell-v1"' dist/danh-muc/duoc-pham/index.html
+          grep -q 'data-interior-shell="tatra-approved-shell-v1"' dist/chuyen-muc/hoat-dong-khac/index.html
+          grep -q 'data-interior-shell="tatra-approved-shell-v1"' dist/lien-he/index.html
           grep -q 'data-published-home="approved-tatra-home-v1"' dist/index.html
           grep -q 'data-mockup-revision="tatra-20261203-menu-v4"' dist/index.html
           grep -q 'data-service-toggle' dist/index.html
