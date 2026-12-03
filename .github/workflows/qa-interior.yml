@@ -1,5 +1,5 @@
 name: QA Tatra redesigned interior pages
-# Release verification: mobile drawer visibility fixed in the approved interior shell
+# Diagnostic verification: computed mobile drawer styles on synchronized Astro interiors
 on:
   push:
     branches: [main]
