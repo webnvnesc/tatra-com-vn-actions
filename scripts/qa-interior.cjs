@@ -152,6 +152,25 @@ const routes=[
       const products=await p.locator('main a[href*="/san-pham/"]').count();
       if(products===0)failures.push('Product category has no product links');
     }
+    if(['history','activities'].includes(c.name)){
+      const group=p.locator('[data-nav-group]').filter({has:p.locator('a.nav-parent',{hasText:'Giới thiệu'})}).first();
+      await group.hover();
+      const current=group.locator('.nav-sub-items a[aria-current="page"]');
+      if(await current.count()!==1)failures.push('Introduction submenu current item missing or duplicated');
+      else {
+        const currentStyle=await current.evaluate(el=>{const s=getComputedStyle(el);return {borderLeft:s.borderLeftWidth,bg:s.backgroundColor,transform:s.transform}});
+        if(currentStyle.borderLeft!=='0px')failures.push('Current submenu has left border '+currentStyle.borderLeft);
+      }
+      const links=group.locator('.nav-sub-items a');
+      if(await links.count()>1){
+        const hoverTarget=links.nth((await current.count())&&await current.evaluate(el=>[...el.parentElement.children].indexOf(el))===0?1:0);
+        await hoverTarget.hover();
+        const hoverStyle=await hoverTarget.evaluate(el=>{const s=getComputedStyle(el);return {borderLeft:s.borderLeftWidth,transform:s.transform,bg:s.backgroundColor}});
+        console.log('INTRO_SUBMENU_HOVER_STYLE',c.name,JSON.stringify(hoverStyle));
+        if(hoverStyle.borderLeft!=='0px')failures.push('Hover submenu has left border '+hoverStyle.borderLeft);
+        if(hoverStyle.transform!=='none' && !hoverStyle.transform.includes('matrix(1, 0, 0, 1'))failures.push('Hover submenu shifts position: '+hoverStyle.transform);
+      }
+    }
     if(['activities','promotions','health-news'].includes(c.name)){
       const active=p.locator('nav[aria-label="Chuyên mục tin tức"] a[aria-current="page"]');
       if(await active.count()!==1)failures.push('News category active tab missing or duplicated');
