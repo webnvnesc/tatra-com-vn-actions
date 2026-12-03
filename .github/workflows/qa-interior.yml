@@ -1,5 +1,5 @@
 name: QA Tatra redesigned interior pages
-# Final deploy QA: clean shared Tatra header, accurate content, no customer-facing demo labels
+# Post-deploy QA: modern animated interior banner v2 build 47033515970
 on:
   push:
     branches: [main]
