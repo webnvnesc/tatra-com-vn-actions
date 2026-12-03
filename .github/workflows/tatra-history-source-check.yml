@@ -1,0 +1,36 @@
+name: Extract public Tatra history graphic
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/tatra-history-source-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Retrieve image from the supplied public source
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 2 --connect-timeout 12 --max-time 60             -H 'User-Agent: Mozilla/5.0'             'https://bizweb.dktcdn.net/thumb/1024x1024/100/322/438/files/lich-su-phat-trien-min-e1419bc1-0220-4c22-9e84-94801fe745fb.jpg?v=1538396249993'             -o history.jpg
+          file history.jpg
+          identify history.jpg || true
+      - name: Read Vietnamese and English text from source image
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-vie imagemagick
+          convert history.jpg -resize 250% -colorspace Gray -contrast-stretch 1%x1% -sharpen 0x1 reading.png
+          tesseract reading.png stdout -l vie+eng --psm 6 2>/dev/null | head -n 200
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tatra-history-original-photo
+          path: history.jpg
+          if-no-files-found: ignore
+          retention-days: 3
