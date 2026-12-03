@@ -1,5 +1,5 @@
 name: Build Astro Private on Public Runner
-# Build verification: mobile chevrons match desktop navigation
+# Build verification: centered hero carousel SVG arrows
 
 on:
   push:
