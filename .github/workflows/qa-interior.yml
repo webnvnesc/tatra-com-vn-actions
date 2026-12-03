@@ -1,5 +1,5 @@
 name: QA Tatra redesigned interior pages
-# Release verification: exact same approved header across all pages, no legacy global CSS / demo copy
+# Final deploy QA: clean shared Tatra header, accurate content, no customer-facing demo labels
 on:
   push:
     branches: [main]
