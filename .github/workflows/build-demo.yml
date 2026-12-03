@@ -97,6 +97,14 @@ jobs:
           test -s dist/design-preview/tatra-home-real.html
           grep -q 'data-mockup-revision="tatra-20261203-menu-v4"' dist/design-preview/tatra-home-real.html
           test -s dist/design-preview/assets/manifest.json
+          # Root homepage must be the approved visual mockup, not legacy src/pages/index.astro.
+          node scripts/promote-approved-home.mjs
+          grep -q 'data-published-home="approved-tatra-home-v1"' dist/index.html
+          grep -q 'data-mockup-revision="tatra-20261203-menu-v4"' dist/index.html
+          grep -q 'data-service-toggle' dist/index.html
+          grep -q 'data-sticky-header' dist/index.html
+          node scripts/audit-demo.mjs
+          node scripts/audit-interior.mjs
           echo 'Tatra improved CTA footer Facebook support widget high-resolution article images and glass header'
           # Publish static mockup with real Tatra media alongside the existing site.
           if grep -R -E 'SOURCE_REPO_PAT|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}' dist --include='*.html' --include='*.js'; then
