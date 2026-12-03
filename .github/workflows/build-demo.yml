@@ -1,5 +1,5 @@
 name: Build Astro Private on Public Runner
-# Build verification: modern animated history banner with Tatra image and no eyebrow label
+# Build verification: deploy modern animated Tatra interior banner v2
 
 on:
   push:
@@ -87,9 +87,9 @@ jobs:
           test -s dist/danh-muc/san-pham-khac/index.html
           test -s dist/noi-dung/huong-dan-mua-hang/index.html
           test -s dist/noi-dung/phuong-thuc-thanh-toan/index.html
-          grep -q 'tatra-interior-v1' dist/lich-su-hinh-thanh/index.html
-          grep -q 'tatra-interior-v1' dist/lien-he/index.html
-          grep -q 'tatra-interior-v1' dist/danh-muc/san-pham-khac/index.html
+          grep -q 'tatra-interior-v2' dist/lich-su-hinh-thanh/index.html
+          grep -q 'tatra-interior-v2' dist/lien-he/index.html
+          grep -q 'tatra-interior-v2' dist/danh-muc/san-pham-khac/index.html
           test -s dist/index.html
           mkdir -p dist/design-preview
           cp public/design-preview/tatra-home-real.html dist/design-preview/tatra-home-real.html
