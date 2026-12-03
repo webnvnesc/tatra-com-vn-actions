@@ -152,6 +152,16 @@ const routes=[
       const products=await p.locator('main a[href*="/san-pham/"]').count();
       if(products===0)failures.push('Product category has no product links');
     }
+    if(['activities','promotions','health-news'].includes(c.name)){
+      const active=p.locator('nav[aria-label="Chuyên mục tin tức"] a[aria-current="page"]');
+      if(await active.count()!==1)failures.push('News category active tab missing or duplicated');
+      else {
+        const style=await active.evaluate(el=>{const s=getComputedStyle(el);return {color:s.color,bg:s.backgroundColor,border:s.borderTopColor}});
+        console.log('NEWS_ACTIVE_TAB_STYLE',c.name,JSON.stringify(style));
+        if(style.color!=='rgb(255, 255, 255)')failures.push('Active news tab text not white: '+style.color);
+        if(style.bg==='rgba(0, 0, 0, 0)'||style.bg==='transparent')failures.push('Active news tab background missing');
+      }
+    }
     if(c.name==='history' || c.name==='activities'){
       const support=p.locator('[data-service-toggle]');
       await support.click({timeout:6000});
