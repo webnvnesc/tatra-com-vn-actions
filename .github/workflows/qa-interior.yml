@@ -1,5 +1,5 @@
 name: QA Tatra redesigned interior pages
-# Release verification: mobile drawer state enforced after approved shell build 47015384403
+# Release verification: exact same approved header across all pages, no legacy global CSS / demo copy
 on:
   push:
     branches: [main]
