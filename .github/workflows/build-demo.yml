@@ -1,5 +1,5 @@
 name: Build Astro Private on Public Runner
-# Build verification: centered hero carousel SVG arrows
+# Build verification: concept 04 search Escape and focus restoration
 
 on:
   push:
