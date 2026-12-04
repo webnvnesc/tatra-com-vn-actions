@@ -96,6 +96,10 @@ jobs:
           node scripts/bundle-mockup-assets.mjs
           cp public/design-preview/tatra-home-concept-02.html dist/design-preview/tatra-home-concept-02.html
           node scripts/bundle-mockup-assets.mjs concept-02
+          cp public/design-preview/tatra-home-concept-03.html dist/design-preview/tatra-home-concept-03.html
+          node scripts/bundle-mockup-assets.mjs concept-03
+          test -s dist/design-preview/concept-03-assets/manifest.json
+          grep -q 'data-concept="tatra-home-concept-03"' dist/design-preview/tatra-home-concept-03.html
           test -s dist/design-preview/concept-02-assets/manifest.json
           grep -q 'data-concept="tatra-home-concept-02"' dist/design-preview/tatra-home-concept-02.html
           test -s dist/design-preview/tatra-home-real.html
@@ -133,6 +137,11 @@ jobs:
             echo "::error::Unexpected credentials in static build"
             exit 1
           fi
+
+      - name: Chromium QA for new Tatra design
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.57.0
+          node scripts/qa-concept-03.cjs
 
       - name: Prepare deploy directory
         shell: bash
