@@ -94,6 +94,10 @@ jobs:
           mkdir -p dist/design-preview
           cp public/design-preview/tatra-home-real.html dist/design-preview/tatra-home-real.html
           node scripts/bundle-mockup-assets.mjs
+          cp public/design-preview/tatra-home-concept-02.html dist/design-preview/tatra-home-concept-02.html
+          node scripts/bundle-mockup-assets.mjs concept-02
+          test -s dist/design-preview/concept-02-assets/manifest.json
+          grep -q 'data-concept="tatra-home-concept-02"' dist/design-preview/tatra-home-concept-02.html
           test -s dist/design-preview/tatra-home-real.html
           grep -q 'data-mockup-revision="tatra-20261203-menu-v4"' dist/design-preview/tatra-home-real.html
           test -s dist/design-preview/assets/manifest.json
